@@ -1,6 +1,6 @@
 # SHED
 
-SHED (Semantic Hierarchy Extraction for Documents) lets an agent navigate a long document the way a person does. The agent first reads the document's table of contents, then opens only the sections it needs, instead of reading the whole document or retrieving loose text chunks.
+SHED (Semantic Hierarchy Extraction for Documents) is a document retrieval tool for AI agents. It extracts the section hierarchy of a long document and serves the document by section, so an agent can retrieve exactly the parts it needs.
 
 ## Contents
 
@@ -15,10 +15,16 @@ SHED (Semantic Hierarchy Extraction for Documents) lets an agent navigate a long
 
 ## How it works
 
-SHED works in two steps.
+SHED has two steps.
 
-1. Offline, once per document, SHED builds the document's section tree and a numbered table of contents, e.g. `2.1 | Methods`. It runs locally with no LLM calls, and the result is cached.
-2. Online, the agent reads the table of contents and fetches sections by number, e.g. `read_section("2.1")`, or searches for a term.
+1. **Indexing (offline).** SHED builds the document's section tree and a numbered table of contents, e.g. `2.1 | Methods`. Indexing runs locally with no LLM calls, and the result is cached.
+2. **Retrieval (online).** SHED serves three operations on an indexed document.
+
+| Operation | Returns |
+|---|---|
+| `get_toc` | The numbered table of contents |
+| `read_section(section_id)` | The text of a section, including its subsections |
+| `search_sections(query)` | The sections whose heading or text contains the query |
 
 SHED finds headings differently for each format.
 
