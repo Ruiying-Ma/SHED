@@ -1,13 +1,32 @@
 # SHED
 
-SHED (Semantic Hierarchy Extraction for Documents) is a retrieval tool for agents that read long documents.
+SHED (Semantic Hierarchy Extraction for Documents) lets an agent navigate a long document the way a person does. The agent first reads the document's table of contents, then opens only the sections it needs, instead of reading the whole document or retrieving loose text chunks.
 
-1. **Offline:** builds each document's section tree and a numbered table of contents. Local, no LLM, cached.
-2. **Online:** the agent reads the table of contents and fetches only the sections it needs (`read_section("2.1")`), or searches for a term.
+## Contents
 
-**Works on** sectioned documents (reports, contracts, filings, papers, manuals) in PDF, Markdown, HTML or DOCX. PDFs without bookmarks use the [Huridocs](https://github.com/huridocs/pdf-document-layout-analysis) layout model (Docker).
+- [How it works](#how-it-works)
+- [Install](#install)
+- [Use with an agent](#use-with-an-agent) (Claude Code, other MCP clients)
+- [Use from the command line](#use-from-the-command-line)
+- [Use from Python](#use-from-python)
+- [Options](#options)
+- [Reproducing the paper](#reproducing-the-paper)
+- [Citation](#citation)
 
-**Integrates as** an MCP server (Claude Code, Cursor, Codex, ...), a Claude Code plugin, a Python library, or a CLI.
+## How it works
+
+SHED works in two steps.
+
+1. Offline, once per document, SHED builds the document's section tree and a numbered table of contents, e.g. `2.1 | Methods`. It runs locally with no LLM calls, and the result is cached.
+2. Online, the agent reads the table of contents and fetches sections by number, e.g. `read_section("2.1")`, or searches for a term.
+
+SHED finds headings differently for each format.
+
+| Format | How headings are found |
+|---|---|
+| PDF without bookmarks | The [Huridocs](https://github.com/huridocs/pdf-document-layout-analysis) layout model (Docker) finds header boxes, and SHED groups them into levels by visual pattern |
+| PDF with bookmarks | From the bookmarks |
+| Markdown, HTML, DOCX | From the heading tags or styles |
 
 ## Install
 
