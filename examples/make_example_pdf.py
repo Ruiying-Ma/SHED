@@ -38,18 +38,17 @@ def main(out=Path(__file__).with_name("report.pdf")):
     y = 72
     for kind, text in SECTIONS:
         font, size = STYLE[kind]
-        if y > page.rect.height - 120:
-            page, y = doc.new_page(), 72
         if kind == "p":
-            rect = fitz.Rect(72, y, page.rect.width - 72, y + 80)
+            rect = fitz.Rect(72, y, page.rect.width - 72, y + 45)
             assert page.insert_textbox(rect, text, fontname=font, fontsize=size) >= 0
-            y += 70
+            y += 42
         else:
             width = fitz.get_text_length(text, fontname=font, fontsize=size)
             x = (page.rect.width - width) / 2 if kind == "title" else 72
-            y += 12 if kind != "title" else 0
+            y += 6 if kind != "title" else 0
             page.insert_text((x, y + size), text, fontname=font, fontsize=size)
-            y += size + 14
+            y += size + 10
+    assert doc.page_count == 1
     doc.save(out)
     print(out)
 

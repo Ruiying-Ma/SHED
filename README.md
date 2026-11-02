@@ -29,7 +29,7 @@ SHED has two steps.
 
 [`examples/report.pdf`](examples/report.pdf) is a one-page report without bookmarks or section numbers. SHED infers the hierarchy from the heading styles alone.
 
-<img src="examples/report.png" alt="First page of the example report" width="420">
+<img src="examples/report.png" alt="The example report" width="420">
 
 `get_toc` returns the numbered table of contents. The number before `|` is the section id.
 
