@@ -2,8 +2,6 @@
 
 SHED (Semantic Hierarchy Extraction for Documents) gives an AI agent the table of contents of a long document, so the agent can read only the sections it needs instead of the whole file. It works with PDF, Markdown, HTML and DOCX files, and you can use it as an MCP server, a Claude Code plugin, a command line tool, or a Python library.
 
-SHED is the official implementation of the paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322) (Ma, Lin, Parameswaran, 2026). In the paper, agents that used SHED's tables of contents were 3% to 23% more accurate than baseline agents, and they cost up to 10 times less.
-
 ## How it works
 
 SHED builds a section tree for each document and turns it into two things an agent can use, a numbered table of contents and the text of each section.
@@ -115,6 +113,8 @@ Text that comes before the first heading, such as a title page or an abstract, i
 SHED caches each index in `~/.cache/shed`, keyed by the file's content, so indexing the same file again is fast. Set `SHED_CACHE_DIR` to change the location, and set `SHED_HURIDOCS_URL` to use a Huridocs server that you run yourself.
 
 ## Reproducing the paper
+
+SHED is the official implementation of the paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322) (Ma, Lin, Parameswaran, 2026). In the paper, agents that used SHED's tables of contents were 3% to 23% more accurate than baseline agents, and they cost up to 10x less.
 
 The `huridocs` backend with `fast` turned off reproduces the trees used in the paper, because the paper used the Huridocs VGT model. The regression test in `tests/regression.py` rebuilds paper documents from their stored Huridocs output, and it compares the result with the paper's stored trees and tables of contents. On a sample of 60 documents from the four paper datasets, every table of contents and every section text matched. Fifty trees matched exactly, and the other ten differed in one of two known ways.
 
