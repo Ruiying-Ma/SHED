@@ -1,6 +1,16 @@
+<div align="center">
+
 # SHED
 
-SHED (Semantic Hierarchy Extraction for Documents) is a document retrieval tool for AI agents. It extracts the section hierarchy of a long document and serves the document by section, so an agent can retrieve exactly the parts it needs.
+[![Paper](https://img.shields.io/badge/Paper-arXiv%3A2609.33322-b31b1b)](https://arxiv.org/abs/2609.33322)
+[![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Cursor%20%7C%20Codex-blue)](#use-with-an-agent)
+[![MCP server](https://img.shields.io/badge/MCP-server-orange)](#other-mcp-clients)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](#install)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+</div>
+
+SHED (Semantic Hierarchy Extraction for Documents) is a non-LLM document retrieval tool for AI agents. It extracts the section hierarchy of a long document and serves the document by section, so an agent can retrieve exactly the parts it needs.
 
 ## Contents
 
