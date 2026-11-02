@@ -118,11 +118,11 @@ def ensure_service(auto_start: bool = True) -> str:
     return start_container()
 
 
-def analyze(pdf_path: str, url: Optional[str] = None, fast: bool = False, timeout: float = 3600.0) -> List[Dict]:
+def analyze(pdf_path: str, url: Optional[str] = None, fast: bool = True, timeout: float = 3600.0) -> List[Dict]:
     """Run layout analysis on a PDF. Returns Huridocs' list of boxes.
 
-    fast=False uses the VGT model, which is what the paper used; fast=True uses the
-    LightGBM models (much faster on CPU, may find different headers).
+    fast=True (default) uses the LightGBM models, which are much faster on a CPU.
+    fast=False uses the VGT model, which the paper used; it can find different headers.
     """
     url = (url or ensure_service()).rstrip("/")
     with open(pdf_path, "rb") as f:

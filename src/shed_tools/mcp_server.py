@@ -75,7 +75,7 @@ def _load(key: str, backend: str, fast: bool, include_list_items: bool, strip_nu
 def _get(doc_id: str) -> Document:
     key = _doc_id(doc_id)
     if key not in _docs:
-        opts = _registry().get(key) or {"backend": "auto", "fast": False,
+        opts = _registry().get(key) or {"backend": "auto", "fast": True,
                                         "include_list_items": False, "strip_numbering": False}
         _load(key, **opts)
     return _docs[key]
@@ -96,7 +96,7 @@ def _agent_errors(fn):
 
 @mcp.tool()
 @_agent_errors
-def index_document(path: str, backend: str = "auto", fast: bool = False,
+def index_document(path: str, backend: str = "auto", fast: bool = True,
                    include_list_items: bool = False, strip_numbering: bool = False) -> str:
     """Build the section hierarchy of a document and return its numbered table of contents.
 
@@ -104,7 +104,8 @@ def index_document(path: str, backend: str = "auto", fast: bool = False,
         path: path to a PDF, Markdown, HTML or DOCX file
         backend: "auto" (default), "huridocs" (SHED layout analysis, best for PDFs without
             bookmarks; needs Docker), "outline" (PDF bookmarks), "markdown", "html", "docx"
-        fast: for "huridocs", use the faster CPU model (may find fewer headers)
+        fast: for "huridocs", use the fast models (default). Set false to use the slower VGT
+            model, which the paper used and which can find different headers
         include_list_items: also list numbered clauses/list items as sections (useful for contracts)
         strip_numbering: remove the document's own numbering ("1.2", "Item 7.") from headings
 

@@ -106,7 +106,7 @@ To use SHED in your own agent framework, give the agent a tool that calls `doc.r
 | Option | Default | Effect |
 |---|---|---|
 | `backend` | `auto` | One of `huridocs`, `outline` (PDF bookmarks), `markdown`, `html` or `docx`. With `auto`, SHED picks the backend from the file type. For a PDF, it uses Huridocs when the service is running, the PDF's bookmarks when it has them, and otherwise it starts Huridocs. |
-| `fast` | off | Uses the Huridocs LightGBM models instead of the VGT model. Fast mode is much quicker on a CPU, but it can find different headers. The paper used the VGT model. |
+| `fast` | on | Uses the Huridocs LightGBM models, which are much quicker on a CPU. Turn it off (`--no-fast` on the command line, `fast=False` in Python) to use the VGT model, which the paper used. The two models can find different headers. |
 | `include_list_items` | off | Makes numbered list items, e.g. contract clauses, into sections. |
 | `strip_numbering` | off | Removes the document's own numbering, e.g. "Item 7." or "1.2", from headings. |
 
@@ -116,7 +116,7 @@ SHED caches each index in `~/.cache/shed`, keyed by the file's content, so index
 
 ## Reproducing the paper
 
-The `huridocs` backend reproduces the trees used in the paper. The regression test in `tests/regression.py` rebuilds paper documents from their stored Huridocs output, and it compares the result with the paper's stored trees and tables of contents. On a sample of 60 documents from the four paper datasets, every table of contents and every section text matched. Fifty trees matched exactly, and the other ten differed in one of two known ways.
+The `huridocs` backend with `fast` turned off reproduces the trees used in the paper, because the paper used the Huridocs VGT model. The regression test in `tests/regression.py` rebuilds paper documents from their stored Huridocs output, and it compares the result with the paper's stored trees and tables of contents. On a sample of 60 documents from the four paper datasets, every table of contents and every section text matched. Fifty trees matched exactly, and the other ten differed in one of two known ways.
 
 - Eight trees were built in 2024 by an earlier version of the text chunker, which dropped "sentences" that contained only punctuation. With that chunker, they match exactly.
 - Two trees record a slightly different font color, because an older PyMuPDF release reported colors differently. Their structure is the same.

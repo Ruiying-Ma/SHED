@@ -18,7 +18,8 @@ from .toc import PAPER_PRESETS, TocOptions
 def _add_doc_args(p):
     p.add_argument("doc", help="PDF, Markdown, HTML or DOCX file")
     p.add_argument("--backend", choices=BACKENDS, default="auto")
-    p.add_argument("--fast", action="store_true", help="Huridocs fast (CPU) model instead of VGT")
+    p.add_argument("--fast", action=argparse.BooleanOptionalAction, default=True,
+                   help="Huridocs fast models (default); --no-fast uses the VGT model the paper used")
     p.add_argument("--layout", help="precomputed Huridocs JSON for this PDF (skips the service)")
     p.add_argument("--include-list-items", action="store_true", help="list items become sections (contracts)")
     p.add_argument("--strip-numbering", action="store_true", help='drop "1.2", "Item 7." etc. from headings')

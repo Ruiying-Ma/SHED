@@ -115,7 +115,7 @@ class Document:
         path: Union[str, os.PathLike],
         backend: str = "auto",
         *,
-        fast: bool = False,
+        fast: bool = True,
         layout: Optional[Union[str, os.PathLike, List[Dict]]] = None,
         toc_options: TocOptions = TocOptions(),
         chunk_size: int = CHUNK_SIZE,
@@ -127,7 +127,8 @@ class Document:
             path: PDF, Markdown, HTML or DOCX file
             backend: "auto", "huridocs" (SHED, the paper's method), "outline" (PDF bookmarks),
                 "markdown", "html", "docx"
-            fast: Huridocs fast (LightGBM) mode instead of VGT. The paper used VGT.
+            fast: Huridocs fast (LightGBM) models, the default. False uses the VGT model, which the
+                paper used; it is much slower on a CPU and can find different headers.
             layout: precomputed Huridocs output (a JSON path or the parsed list); skips the service
             toc_options: see `shed_tools.toc.TocOptions`
         """
@@ -140,7 +141,7 @@ class Document:
 
         key = None
         if use_cache and layout is None:
-            key = "-".join([_file_hash(path)[:32], backend, "fast" if (fast and backend == "huridocs") else "std",
+            key = "-".join([_file_hash(path)[:32], backend, ("fast" if fast else "vgt") if backend == "huridocs" else "std",
                             f"c{chunk_size}", __version__])
             cached = cache_dir() / f"{key}.json"
             if cached.exists():
