@@ -26,16 +26,9 @@ def read_section(section_id: str) -> str:
     return doc.read_section(section_id)
 
 
-@tool
-def search_sections(query: str) -> str:
-    """List the sections whose heading or text contains `query`."""
-    hits = doc.search(query)
-    return "\n".join(f"{h['section_id']} | {h['heading']} | {h['snippet']}" for h in hits) or "No matches."
-
-
 agent = create_agent(
     model=init_chat_model("anthropic:claude-sonnet-5-5"),
-    tools=[read_section, search_sections],
+    tools=[read_section],
     system_prompt=(
         "Answer the question about the document. You are given its table of contents. "
         "Call read_section only for sections that can contain the answer, and answer from the "

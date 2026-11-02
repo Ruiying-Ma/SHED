@@ -60,13 +60,6 @@ def test_markdown_toc_and_sections(tmp_path):
         doc.read_section("9")
 
 
-def test_search(tmp_path):
-    p = tmp_path / "doc.md"
-    p.write_text(MD)
-    hits = Document.load(p).search("trained")
-    assert [h["section_id"] for h in hits] == ["1.2"]
-
-
 def test_html(tmp_path):
     p = tmp_path / "doc.html"
     p.write_text("<html><head><title>x</title><style>h1{}</style></head><body>"
@@ -141,7 +134,7 @@ def test_mcp_server_tools(tmp_path):
 
     async def run():
         names = {t.name for t in await mcp_server.mcp.list_tools()}
-        assert names == {"index_document", "get_toc", "read_section", "search_sections", "list_documents"}
+        assert names == {"index_document", "get_toc", "read_section", "list_documents"}
         out = await mcp_server.mcp.call_tool("index_document", {"path": str(p)})
         assert not out.is_error
         assert "1.1 | Data" in out.content[0].text

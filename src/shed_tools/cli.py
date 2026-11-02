@@ -2,7 +2,6 @@
 
     shed-tools toc DOC [--max-depth N]          print the numbered table of contents
     shed-tools read DOC SECTION_ID              print a section (with subsections)
-    shed-tools search DOC QUERY                 find sections mentioning QUERY
     shed-tools tree DOC [-o out.json]           dump the raw SHT (SHTRAG sht_skeleton format)
     shed-tools serve                            run the MCP server (stdio)
     shed-tools huridocs start|stop|status       manage the layout-analysis container
@@ -46,11 +45,6 @@ def main(argv=None):
     p.add_argument("section_id")
     p.add_argument("--own", action="store_true", help="only the text before the next heading")
 
-    p = sub.add_parser("search", help="find sections mentioning a term")
-    _add_doc_args(p)
-    p.add_argument("query")
-    p.add_argument("--regex", action="store_true")
-
     p = sub.add_parser("tree", help="dump the raw SHT as JSON")
     _add_doc_args(p)
     p.add_argument("-o", "--output")
@@ -83,9 +77,6 @@ def main(argv=None):
         elif a.cmd == "read":
             print(json.dumps(doc.read_section_own(a.section_id), indent=2, ensure_ascii=False)
                   if a.own else doc.read_section(a.section_id))
-        elif a.cmd == "search":
-            for h in doc.search(a.query, regex=a.regex):
-                print(f"{h['section_id']} | {h['heading']} | {h['snippet']}")
         elif a.cmd == "tree":
             out = json.dumps(doc.tree, indent=4, ensure_ascii=False)
             if a.output:

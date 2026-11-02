@@ -17,21 +17,20 @@ SHED (Semantic Hierarchy Extraction for Documents) is a document retrieval tool 
 SHED has two steps.
 
 1. **Indexing (offline).** SHED builds the document's section tree and a numbered table of contents, e.g. `2.1 | Methods`. Indexing runs locally with no LLM calls, and the result is cached.
-2. **Retrieval (online).** SHED serves three operations on an indexed document.
+2. **Retrieval (online).** SHED serves two operations on an indexed document.
 
 | Operation | Returns |
 |---|---|
 | `get_toc` | The numbered table of contents |
 | `read_section(section_id)` | The text of a section, including its subsections |
-| `search_sections(query)` | The sections whose heading or text contains the query |
 
 ### Example
 
-[`examples/report.pdf`](examples/report.pdf) is a one-page report without bookmarks or section numbers. SHED infers the hierarchy from the heading styles alone.
+[`examples/report.pdf`](examples/report.pdf) is a one-page report. SHED infers the hierarchy from the heading styles.
 
 <img src="examples/report.png" alt="The example report" width="420">
 
-`get_toc` returns the numbered table of contents. The number before `|` is the section id.
+`get_toc` returns the numbered table of contents. The number before `|` is the section id added by SHED.
 
 ```
 1 | Water Main Replacement Plan
@@ -53,13 +52,6 @@ Cost
 Replacing all segments rated 4 or 5 costs an estimated 86 million dollars, or about 8.6 million dollars per year over ten years.
 Highest-Risk Pipes
 Cast iron mains installed before 1960 account for 71 percent of the leaks recorded since 2015, although they make up only 23 percent of the network.
-```
-
-`search_sections("cast iron")` returns the matching sections with a snippet.
-
-```
-1.3.2 | Highest-Risk Pipes | Highest-Risk Pipes Cast iron mains installed before 1960 account for 71 percent of the leaks recorded since...
-1.4 | Recommendations | Recommendations We recommend replacing the 38 km of cast iron mains rated 5 within the first three years, and the remaining segments rated 4...
 ```
 
 ### Supported formats
@@ -132,7 +124,6 @@ The server provides these tools.
 | `index_document(path)` | Builds the section tree and returns a `doc_id` and the numbered table of contents |
 | `get_toc(doc_id, max_depth)` | Returns the table of contents, optionally only the top levels |
 | `read_section(doc_id, section_id, page)` | Returns a section with its subsections, split into pages when it is long |
-| `search_sections(doc_id, query)` | Lists the sections whose heading or text contains the query |
 | `list_documents()` | Lists the documents indexed in this session |
 
 ## Use from the command line
@@ -141,7 +132,6 @@ The server provides these tools.
 shed-tools toc report.pdf                 # numbered table of contents
 shed-tools toc report.pdf --max-depth 2
 shed-tools read report.pdf 2.1            # section 2.1 with its subsections
-shed-tools search report.pdf "revenue"    # sections that mention "revenue"
 shed-tools tree report.pdf -o tree.json   # the raw section tree
 ```
 
@@ -153,8 +143,6 @@ from shed_tools import Document
 doc = Document.load("report.pdf")
 print(doc.toc())
 print(doc.read_section("2.1"))
-for hit in doc.search("revenue"):
-    print(hit["section_id"], hit["heading"], hit["snippet"])
 ```
 
 To use SHED in your own agent framework, give the agent a tool that calls `doc.read_section`. The [examples](examples/) folder has a LangChain agent that does this.

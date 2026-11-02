@@ -8,7 +8,6 @@
 import hashlib
 import json
 import os
-import re
 from dataclasses import asdict
 from pathlib import Path
 from typing import Dict, List, Optional, Union
@@ -215,25 +214,6 @@ class Document:
         if section_id not in self._own:
             raise KeyError(f"Section {section_id!r} not found")
         return dict(self._own[section_id])
-
-    def search(self, query: str, regex: bool = False, max_results: int = 20, context: int = 80) -> List[Dict]:
-        """Find sections whose heading or own text matches `query` (case-insensitive).
-
-        Returns [{"section_id", "heading", "snippet"}], one hit per section, in document order.
-        """
-        pattern = re.compile(query if regex else re.escape(query), re.IGNORECASE)
-        hits = []
-        for sid, own in self._own.items():
-            hay = own["heading"] + "\n" + own["text"]
-            m = pattern.search(hay)
-            if not m:
-                continue
-            a, b = max(0, m.start() - context), min(len(hay), m.end() + context)
-            snippet = ("..." if a > 0 else "") + " ".join(hay[a:b].split()) + ("..." if b < len(hay) else "")
-            hits.append({"section_id": sid, "heading": own["heading"], "snippet": snippet})
-            if len(hits) >= max_results:
-                break
-        return hits
 
     def summary(self) -> Dict:
         return {

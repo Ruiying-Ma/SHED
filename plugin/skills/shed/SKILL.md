@@ -22,10 +22,7 @@ is usually more accurate and much cheaper than reading the whole document.
    sections you picked. A section includes all of its subsections, so read a
    parent to get a whole chapter, or a leaf to get one part. Long sections come
    in pages; pass `page=2`, `page=3`, ... to continue.
-4. **Search when the TOC is not enough.** If the answer could be anywhere (a
-   name, a number, a defined term), call `search_sections(doc_id, query)` and
-   then read the matching sections.
-5. **Answer with references.** Cite the section ids and headings you used, so
+4. **Answer with references.** Cite the section ids and headings you used, so
    the user can check them.
 
 ## Tips

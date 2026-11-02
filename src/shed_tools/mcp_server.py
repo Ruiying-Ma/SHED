@@ -3,7 +3,7 @@ documents by their table of contents.
 
     shed-tools serve            # stdio transport
 
-Tools: index_document, get_toc, read_section, search_sections, list_documents.
+Tools: index_document, get_toc, read_section, list_documents.
 """
 import functools
 import json
@@ -26,8 +26,8 @@ mcp = MCPServer(
     instructions=(
         "SHED gives you a document's table of contents (TOC) so you can read only the sections you "
         "need instead of the whole document. Workflow: call index_document(path) once; read the TOC "
-        "it returns; call read_section(doc_id, section_id) for the sections relevant to the task; use "
-        "search_sections to find terms the TOC doesn't reveal. Answer from the TOC alone when it suffices."
+        "it returns; call read_section(doc_id, section_id) for the sections relevant to the task. "
+        "Answer from the TOC alone when it suffices."
     ),
 )
 
@@ -155,20 +155,6 @@ def read_section(doc_id: str, section_id: str, page: int = 1) -> str:
         chunk += f"\n\n[page {page}/{pages} of section {section_id}" + (
             f"; call read_section with page={page + 1} for more]" if page < pages else "]")
     return chunk
-
-
-@mcp.tool()
-@_agent_errors
-def search_sections(doc_id: str, query: str, regex: bool = False, max_results: int = 20) -> str:
-    """Find sections whose heading or text contains `query` (case-insensitive).
-
-    Returns one line per matching section: "section_id | heading | snippet".
-    Use read_section to read a match in full.
-    """
-    hits = _get(doc_id).search(query, regex=regex, max_results=max_results)
-    if not hits:
-        return f"No section matches {query!r}."
-    return "\n".join(f"{h['section_id']} | {h['heading']} | {h['snippet']}" for h in hits)
 
 
 @mcp.tool()
