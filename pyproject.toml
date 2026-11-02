@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shed-tools"
+dynamic = ["version"]
+description = "SHED: give AI agents a document's table of contents and let them read only the sections they need (Python library, CLI, and MCP server)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "The SHED authors (UC Berkeley EPIC Data Lab)" }]
+keywords = ["mcp", "mcp-server", "agents", "rag", "pdf", "table-of-contents", "document-structure", "llm"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Text Processing :: Markup",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # Pinned to the versions used for the paper: text extraction and token counts
+    # (and therefore the trees) depend on them.
+    "pymupdf==1.27.2.2",
+    "tiktoken==0.12.0",
+    "anytree>=2.8",
+    "httpx>=0.27",
+    "mcp>=2.0,<3",
+]
+
+[project.optional-dependencies]
+docx = ["python-docx>=1.1"]
+dev = ["pytest>=8", "python-docx>=1.1"]
+
+[project.scripts]
+shed-tools = "shed_tools.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ucbepic/shed"
+Paper = "https://arxiv.org/abs/2609.33322"
+
+[tool.hatch.version]
+path = "src/shed_tools/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shed_tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+markers = [
+    "regression: compares against SHTRAG paper outputs (needs SHED_REGRESSION_DATA)",
+    "huridocs: needs a running Huridocs server",
+]
