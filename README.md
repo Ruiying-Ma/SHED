@@ -5,12 +5,17 @@ SHED (Semantic Hierarchy Extraction for Documents) is a document retrieval tool 
 ## Contents
 
 - [How it works](#how-it-works)
+  - [Example](#example)
+  - [Supported formats](#supported-formats)
 - [Install](#install)
 - [Use with an agent](#use-with-an-agent)
+  - [Claude Code](#claude-code)
+  - [Other MCP clients](#other-mcp-clients)
 - [Use from the command line](#use-from-the-command-line)
 - [Use from Python](#use-from-python)
 - [Options](#options)
 - [Citation](#citation)
+- [License](#license)
 
 ## How it works
 
