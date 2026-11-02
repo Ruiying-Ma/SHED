@@ -20,14 +20,14 @@ LOREM = {
 
 SECTIONS = [
     ("title", "Water Main Replacement Plan"),
-    ("h1", "1 Introduction"), ("p", LOREM["intro"]),
-    ("h1", "2 Condition Survey"),
-    ("h2", "2.1 Data Collection"), ("p", LOREM["data"]),
-    ("h2", "2.2 Risk Model"), ("p", LOREM["model"]),
-    ("h1", "3 Findings"),
-    ("h2", "3.1 Cost"), ("p", LOREM["cost"]),
-    ("h2", "3.2 Highest-Risk Pipes"), ("p", LOREM["risk"]),
-    ("h1", "4 Recommendations"), ("p", LOREM["rec"]),
+    ("h1", "Introduction"), ("p", LOREM["intro"]),
+    ("h1", "Condition Survey"),
+    ("h2", "Data Collection"), ("p", LOREM["data"]),
+    ("h2", "Risk Model"), ("p", LOREM["model"]),
+    ("h1", "Findings"),
+    ("h2", "Cost"), ("p", LOREM["cost"]),
+    ("h2", "Highest-Risk Pipes"), ("p", LOREM["risk"]),
+    ("h1", "Recommendations"), ("p", LOREM["rec"]),
 ]
 STYLE = {"title": ("hebo", 20), "h1": ("hebo", 15), "h2": ("heit", 12), "p": ("helv", 10.5)}
 

@@ -27,7 +27,7 @@ SHED has two steps.
 
 ### Example
 
-[`examples/report.pdf`](examples/report.pdf) is a one-page report without bookmarks.
+[`examples/report.pdf`](examples/report.pdf) is a one-page report without bookmarks or section numbers. SHED infers the hierarchy from the heading styles alone.
 
 <img src="examples/report.png" alt="First page of the example report" width="420">
 
@@ -35,31 +35,31 @@ SHED has two steps.
 
 ```
 1 | Water Main Replacement Plan
-1.1 | 1 Introduction
-1.2 | 2 Condition Survey
-1.2.1 | 2.1 Data Collection
-1.2.2 | 2.2 Risk Model
-1.3 | 3 Findings
-1.3.1 | 3.1 Cost
-1.3.2 | 3.2 Highest-Risk Pipes
-1.4 | 4 Recommendations
+1.1 | Introduction
+1.2 | Condition Survey
+1.2.1 | Data Collection
+1.2.2 | Risk Model
+1.3 | Findings
+1.3.1 | Cost
+1.3.2 | Highest-Risk Pipes
+1.4 | Recommendations
 ```
 
-`read_section("1.3")` returns section 3 with its subsections.
+`read_section("1.3")` returns the Findings section with its subsections.
 
 ```
-3 Findings
-3.1 Cost
+Findings
+Cost
 Replacing all segments rated 4 or 5 costs an estimated 86 million dollars, or about 8.6 million dollars per year over ten years.
-3.2 Highest-Risk Pipes
+Highest-Risk Pipes
 Cast iron mains installed before 1960 account for 71 percent of the leaks recorded since 2015, although they make up only 23 percent of the network.
 ```
 
 `search_sections("cast iron")` returns the matching sections with a snippet.
 
 ```
-1.3.2 | 3.2 Highest-Risk Pipes | 3.2 Highest-Risk Pipes Cast iron mains installed before 1960 account for 71 percent of the leaks recorded since...
-1.4 | 4 Recommendations | 4 Recommendations We recommend replacing the 38 km of cast iron mains rated 5 within the first three years, and the remaining segments rated 4...
+1.3.2 | Highest-Risk Pipes | Highest-Risk Pipes Cast iron mains installed before 1960 account for 71 percent of the leaks recorded since...
+1.4 | Recommendations | Recommendations We recommend replacing the 38 km of cast iron mains rated 5 within the first three years, and the remaining segments rated 4...
 ```
 
 ### Supported formats
