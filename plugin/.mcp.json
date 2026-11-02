@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "shed": {
+      "command": "uvx",
+      "args": ["shed-tools", "serve"]
+    }
+  }
+}

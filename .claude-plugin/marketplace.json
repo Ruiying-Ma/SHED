@@ -1,0 +1,15 @@
+{
+  "name": "shed",
+  "owner": {
+    "name": "UC Berkeley EPIC Data Lab"
+  },
+  "description": "SHED: navigate long documents by their table of contents.",
+  "plugins": [
+    {
+      "name": "shed",
+      "source": "./plugin",
+      "description": "Read long documents by their table of contents: SHED builds a document's section hierarchy so the agent reads only the sections it needs.",
+      "version": "0.1.0"
+    }
+  ]
+}

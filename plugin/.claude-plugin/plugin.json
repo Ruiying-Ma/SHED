@@ -1,0 +1,12 @@
+{
+  "name": "shed",
+  "version": "0.1.0",
+  "description": "Read long documents by their table of contents: SHED builds a document's section hierarchy so the agent reads only the sections it needs.",
+  "author": {
+    "name": "UC Berkeley EPIC Data Lab"
+  },
+  "homepage": "https://github.com/ucbepic/shed",
+  "repository": "https://github.com/ucbepic/shed",
+  "license": "MIT",
+  "keywords": ["documents", "pdf", "table-of-contents", "rag", "mcp"]
+}
