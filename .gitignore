@@ -5,3 +5,9 @@ dist/
 build/
 *.egg-info/
 .pytest_cache/
+.history/
+.vscode/
+.idea/
+.DS_Store
+.env
+.env.*
