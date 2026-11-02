@@ -6,11 +6,10 @@ SHED (Semantic Hierarchy Extraction for Documents) is a document retrieval tool 
 
 - [How it works](#how-it-works)
 - [Install](#install)
-- [Use with an agent](#use-with-an-agent) (Claude Code, other MCP clients)
+- [Use with an agent](#use-with-an-agent)
 - [Use from the command line](#use-from-the-command-line)
 - [Use from Python](#use-from-python)
 - [Options](#options)
-- [Reproducing the paper](#reproducing-the-paper)
 - [Citation](#citation)
 
 ## How it works
@@ -134,22 +133,9 @@ Text that comes before the first heading, such as a title page or an abstract, i
 
 SHED caches each index in `~/.cache/shed`, keyed by the file's content, so indexing the same file again is fast. Set `SHED_CACHE_DIR` to change the location, and set `SHED_HURIDOCS_URL` to use a Huridocs server that you run yourself.
 
-## Reproducing the paper
-
-SHED is the official implementation of the paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322) (Ma, Lin, Parameswaran, 2026). In the paper, agents that used SHED's tables of contents were 3% to 23% more accurate than baseline agents, and they cost up to 10x less.
-
-The `huridocs` backend with `fast` turned off reproduces the trees used in the paper, because the paper used the Huridocs VGT model. The regression test in `tests/regression.py` rebuilds paper documents from their stored Huridocs output, and it compares the result with the paper's stored trees and tables of contents. On a sample of 60 documents from the four paper datasets, every table of contents and every section text matched. Fifty trees matched exactly, and the other ten differed in one of two known ways.
-
-- Eight trees were built in 2024 by an earlier version of the text chunker, which dropped "sentences" that contained only punctuation. With that chunker, they match exactly.
-- Two trees record a slightly different font color, because an older PyMuPDF release reported colors differently. Their structure is the same.
-
-To run the test, point it at the paper's data folder.
-
-```bash
-SHED_REGRESSION_DATA=/path/to/SHTRAG/data python tests/regression.py --per-dataset 15
-```
-
 ## Citation
+
+SHED implements the paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322).
 
 ```bibtex
 @article{ma2026shed,
