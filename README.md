@@ -1,38 +1,13 @@
 # SHED
 
-SHED (Semantic Hierarchy Extraction for Documents) is a retrieval tool for AI agents that work with long documents. It works in two steps.
+SHED (Semantic Hierarchy Extraction for Documents) is a retrieval tool for agents that read long documents.
 
-1. **Offline, once per document,** SHED builds the document's section tree, which is the hierarchy of its sections and subsections. From the tree it makes a numbered table of contents, e.g. `2.1 | Methods`, and it stores the text of every section. This step runs on your machine, needs no LLM calls and no API key, and is cached.
-2. **Online, while the agent works on a question,** the agent reads the table of contents and retrieves only the sections it needs by their number, e.g. `read_section("2.1")`. The agent can also search for a term, and SHED returns the sections that contain it.
+1. **Offline:** builds each document's section tree and a numbered table of contents. Local, no LLM, cached.
+2. **Online:** the agent reads the table of contents and fetches only the sections it needs (`read_section("2.1")`), or searches for a term.
 
-The agent therefore reads a short table of contents and a few sections, instead of the whole document or a set of text chunks that lost their place in the document.
+**Works on** sectioned documents (reports, contracts, filings, papers, manuals) in PDF, Markdown, HTML or DOCX. PDFs without bookmarks use the [Huridocs](https://github.com/huridocs/pdf-document-layout-analysis) layout model (Docker).
 
-## Which documents it works on
-
-SHED works on documents that are organized into sections, e.g. reports, contracts, financial filings, research papers, standards and manuals. It accepts these formats.
-
-| Format | How SHED finds the headings |
-|---|---|
-| PDF without bookmarks | It runs the [Huridocs](https://github.com/huridocs/pdf-document-layout-analysis) layout model, which needs Docker, and then groups the headers by their visual pattern. |
-| PDF with bookmarks | It reads the bookmarks. |
-| Markdown, HTML, DOCX | It reads the heading tags or heading styles. |
-
-A document without headings, e.g. a plain text file, has no sections to navigate, so SHED gives no benefit for it.
-
-## How to connect it to an agent
-
-SHED offers the same operations through four interfaces, so you can add it to most agent harnesses. The setup for each one is in the sections below.
-
-| Interface | Use it with |
-|---|---|
-| MCP server (`shed-tools serve`) | Any MCP client, e.g. Claude Code, Claude Desktop, Cursor, Codex or VS Code |
-| Claude Code plugin | Claude Code. The plugin adds the MCP server and a skill that tells Claude when and how to use it. |
-| Python library (`shed_tools.Document`) | Your own agent code, e.g. a LangChain agent, where you wrap `read_section` as a tool |
-| Command line (`shed-tools`) | Agents that can run shell commands, and scripts |
-
-## How SHED finds the headings
-
-For PDFs without bookmarks, SHED first runs the Huridocs layout model, which marks the boxes on each page that are headers. SHED then groups headers that share a visual pattern (font, size, color, capitalization and numbering style) and places each group at a level of the tree, using the method described in the paper. For PDFs with bookmarks, and for Markdown, HTML and DOCX files, the heading levels are already in the file, so SHED reads them directly.
+**Integrates as** an MCP server (Claude Code, Cursor, Codex, ...), a Claude Code plugin, a Python library, or a CLI.
 
 ## Install
 
