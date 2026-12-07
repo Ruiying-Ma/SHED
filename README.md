@@ -3,7 +3,7 @@
 # SHED
 
 [![arXiv](https://img.shields.io/badge/arXiv-2609.33322-b31b1b)](https://arxiv.org/abs/2609.33322)
-[![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Cursor%20%7C%20Codex-blue)](#use-with-an-agent)
+[![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%2C%20Cursor%2C%20Codex-blue)](#use-with-an-agent)
 [![MCP server](https://img.shields.io/badge/MCP-server-orange)](#other-mcp-clients)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](#install)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](https://github.com/Ruiying-Ma/SHED/blob/main/LICENSE)

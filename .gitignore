@@ -11,3 +11,7 @@ build/
 .DS_Store
 .env
 .env.*
+
+# Paper-fidelity regression tests: need the local SHTRAG data, so kept out of the repo
+tests/regression.py
+tests/test_regression.py
