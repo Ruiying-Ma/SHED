@@ -10,7 +10,7 @@ import json
 import os
 from typing import Annotated, Dict, Optional
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
@@ -29,6 +29,19 @@ mcp = MCPServer(
 )
 
 _docs: Dict[str, Document] = {}
+
+# MCP clients known to give the server instructions (which include the TOC instructions) to the
+# model. For them, index_document leaves the TOC instructions out of its result, so the model
+# does not read them twice. Every other client gets them in the result, which all clients show.
+CLIENTS_WITH_INSTRUCTIONS = {"claude-code", "codex-mcp-client"}
+
+
+def _client_name(ctx: Optional[Context]) -> Optional[str]:
+    try:
+        params = ctx.request_context.session.client_params
+        return params.client_info.name
+    except Exception:  # no request (direct call), or the client sent no client info
+        return None
 
 
 def _doc_id(path: str) -> str:
@@ -94,7 +107,8 @@ def _agent_errors(fn):
 @mcp.tool()
 @_agent_errors
 def index_document(path: str, backend: str = "auto", fast: bool = True,
-                   include_list_items: bool = False, strip_numbering: bool = False) -> str:
+                   include_list_items: bool = False, strip_numbering: bool = False,
+                   ctx: Optional[Context] = None) -> str:
     """Build the section hierarchy of a document and return its numbered table of contents.
 
     Args:
@@ -112,7 +126,8 @@ def index_document(path: str, backend: str = "auto", fast: bool = True,
     key = _doc_id(path)
     doc = _load(key, backend, fast, include_list_items, strip_numbering)
     s = doc.summary()
-    header = (f"{TOC_INSTRUCTIONS}\n\ndoc_id: {key}\nbackend: {s['backend']}  sections: {s['num_sections']}  "
+    rules = "" if _client_name(ctx) in CLIENTS_WITH_INSTRUCTIONS else TOC_INSTRUCTIONS + "\n\n"
+    header = (f"{rules}doc_id: {key}\nbackend: {s['backend']}  sections: {s['num_sections']}  "
               f"max depth: {s['max_depth']}\n\nTABLE OF CONTENTS (TOC):\n")
     toc = doc.toc()
     if not toc:

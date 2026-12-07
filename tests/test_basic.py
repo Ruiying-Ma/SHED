@@ -172,3 +172,23 @@ def test_mcp_server_has_paper_prompts(tmp_path):
     out = mcp_server.index_document(str(p))
     assert out.startswith(TOC_INSTRUCTIONS)
     assert "TABLE OF CONTENTS (TOC):\n" in out
+
+
+def test_toc_instructions_only_for_clients_without_server_instructions(tmp_path):
+    from types import SimpleNamespace
+
+    from shed_tools import mcp_server
+    from shed_tools.prompts import TOC_INSTRUCTIONS
+
+    p = tmp_path / "doc.md"
+    p.write_text(MD)
+
+    def ctx(name):
+        info = SimpleNamespace(name=name)
+        session = SimpleNamespace(client_params=SimpleNamespace(client_info=info))
+        return SimpleNamespace(request_context=SimpleNamespace(session=session))
+
+    for name in mcp_server.CLIENTS_WITH_INSTRUCTIONS:
+        assert mcp_server.index_document(str(p), ctx=ctx(name)).startswith("doc_id: ")
+    assert mcp_server.index_document(str(p), ctx=ctx("cursor")).startswith(TOC_INSTRUCTIONS)
+    assert mcp_server.index_document(str(p)).startswith(TOC_INSTRUCTIONS)  # no client info
