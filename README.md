@@ -3,7 +3,7 @@
 # SHED
 
 [![arXiv](https://img.shields.io/badge/arXiv-2609.33322-b31b1b)](https://arxiv.org/abs/2609.33322)
-[![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%2C%20Cursor%2C%20Codex-blue)](#use-with-an-agent)
+[![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%2C%20Codex-blue)](#use-with-an-agent)
 [![MCP server](https://img.shields.io/badge/MCP-server-orange)](#other-mcp-clients)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](#install)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](https://github.com/Ruiying-Ma/SHED/blob/main/LICENSE)
@@ -18,12 +18,13 @@ SHED (Semantic Hierarchy Extraction for Documents) is a non-LLM document retriev
   - [Example](#example)
   - [Supported formats](#supported-formats)
 - [Install](#install)
+- [Tools](#tools)
 - [Use with an agent](#use-with-an-agent)
   - [Claude Code](#claude-code)
+  - [Codex](#codex)
   - [Other MCP clients](#other-mcp-clients)
 - [Use from the command line](#use-from-the-command-line)
 - [Use from Python](#use-from-python)
-- [Options](#options)
 - [Citation](#citation)
 - [License](#license)
 
@@ -98,6 +99,21 @@ shed-tools huridocs status
 shed-tools huridocs stop
 ```
 
+SHED caches each index in `~/.cache/shed`, keyed by the file's content, so indexing the same file again is fast. Set `SHED_CACHE_DIR` to change the location, and set `SHED_HURIDOCS_URL` to use a Huridocs server that you run yourself.
+
+## Tools
+
+SHED provides four tools. The MCP server offers them to agents, and the command line and the Python API offer the same operations.
+
+| Tool | What it does |
+|---|---|
+| `index_document(path)` | Builds the section tree and returns a `doc_id` and the numbered table of contents |
+| `get_toc(doc_id, max_depth, section_id)` | Returns the table of contents, optionally only the top levels or only one section's part |
+| `read_section(doc_id, section_id, part)` | Returns a section with its subsections, split into parts of about 20,000 characters when it is long |
+| `list_documents()` | Lists the documents indexed in this session |
+
+The details of each tool, with its options, are in [SKILL.md](https://github.com/Ruiying-Ma/SHED/blob/main/plugin/skills/shed/SKILL.md). It is the guide that agents read, both through the Claude Code plugin and through the MCP server.
+
 ## Use with an agent
 
 ### Claude Code
@@ -107,6 +123,16 @@ Add the marketplace and install the plugin. The plugin includes the MCP server a
 ```
 /plugin marketplace add Ruiying-Ma/SHED
 /plugin install shed@shed
+```
+
+### Codex
+
+Add the server to `~/.codex/config.toml`.
+
+```toml
+[mcp_servers.shed]
+command = "uvx"
+args = ["shed-tools", "serve"]
 ```
 
 ### Other MCP clients
@@ -124,23 +150,6 @@ Add the server to your client's MCP configuration, e.g. in Claude Desktop, Curso
 }
 ```
 
-For Codex, add the same server to `~/.codex/config.toml`.
-
-```toml
-[mcp_servers.shed]
-command = "uvx"
-args = ["shed-tools", "serve"]
-```
-
-The server provides these tools.
-
-| Tool | What it does |
-|---|---|
-| `index_document(path)` | Builds the section tree and returns a `doc_id` and the numbered table of contents |
-| `get_toc(doc_id, max_depth, section_id)` | Returns the table of contents, optionally only the top levels or only one section's part |
-| `read_section(doc_id, section_id, part)` | Returns a section with its subsections, split into parts of about 20,000 characters when it is long |
-| `list_documents()` | Lists the documents indexed in this session |
-
 ## Use from the command line
 
 ```bash
@@ -151,34 +160,29 @@ shed-tools read report.pdf 2.1            # section 2.1 with its subsections
 shed-tools tree report.pdf -o tree.json   # the raw section tree
 ```
 
+The indexing options of `index_document` are available as `--backend`, `--no-fast`, `--include-list-items` and `--strip-numbering`.
+
 ## Use from Python
 
 ```python
-from shed_tools import Document
+from shed_tools import Document, TocOptions
 
-doc = Document.load("report.pdf")
-print(doc.toc())
-print(doc.read_section("2.1"))
+doc = Document.load("report.pdf")          # index_document
+print(doc.toc())                           # get_toc
+print(doc.toc(max_depth=2))
+print(doc.toc(section_id="1.2"))
+print(doc.read_section("1.3"))             # read_section (the whole section, not split into parts)
+
+contract = Document.load("contract.pdf", toc_options=TocOptions(include_list_items=True))
 ```
 
-To use SHED in your own agent framework, give the agent the TOC and a tool that calls `doc.read_section`. The [examples](https://github.com/Ruiying-Ma/SHED/tree/main/examples) folder has a LangChain agent that does this with the prompts of the paper's agent. The MCP server and the Claude Code skill already include these prompts.
+`Document.load` takes the same options as `index_document`: `backend`, `fast`, and `toc_options` for `include_list_items` and `strip_numbering`.
 
-## Options
-
-| Option | Default | Effect |
-|---|---|---|
-| `backend` | `auto` | One of `huridocs`, `outline` (PDF bookmarks), `markdown`, `html` or `docx`. With `auto`, SHED picks the backend from the file type. For a PDF, it uses Huridocs when the service is running, the PDF's bookmarks when it has them, and otherwise it starts Huridocs. |
-| `fast` | on | Uses the Huridocs LightGBM models, which are much quicker on a CPU. Turn it off (`--no-fast` on the command line, `fast=False` in Python) to use the VGT model, which the paper used. The two models can find different headers. |
-| `include_list_items` | off | Makes numbered list items, e.g. contract clauses, into sections. |
-| `strip_numbering` | off | Removes the document's own numbering, e.g. "Item 7." or "1.2", from headings. |
-
-Text that comes before the first heading, such as a title page or an abstract, is available as section `0`.
-
-SHED caches each index in `~/.cache/shed`, keyed by the file's content, so indexing the same file again is fast. Set `SHED_CACHE_DIR` to change the location, and set `SHED_HURIDOCS_URL` to use a Huridocs server that you run yourself.
+To use SHED in your own agent framework, give the agent the table of contents and a tool that calls `doc.read_section`. The [examples](https://github.com/Ruiying-Ma/SHED/tree/main/examples) folder has a LangChain agent that does this with the prompts of the paper's agent.
 
 ## Citation
 
-SHED implements the paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322).
+Our paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322) describes the method and reports its analysis and experimental results. If you use SHED or results from the paper, please cite it.
 
 ```bibtex
 @article{ma2026robust,
