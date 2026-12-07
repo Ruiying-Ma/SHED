@@ -19,8 +19,8 @@ from .prompts import MCP_INSTRUCTIONS, SECTION_ID_DESCRIPTION, TOC_INSTRUCTIONS
 from .document import Document, cache_dir
 from .toc import TocOptions
 
-# Long sections are returned in pages so one call can't flood the agent's context.
-DEFAULT_PAGE_CHARS = int(os.environ.get("SHED_PAGE_CHARS", "20000"))
+# Long sections are returned in parts so one call can't flood the agent's context.
+DEFAULT_PART_CHARS = int(os.environ.get("SHED_PART_CHARS", "20000"))
 
 mcp = MCPServer(
     "shed",
@@ -155,18 +155,19 @@ def get_toc(
 def read_section(
     doc_id: Annotated[str, Field(description="The doc_id (or path) returned by index_document.")],
     section_id: Annotated[str, Field(description=SECTION_ID_DESCRIPTION)],
-    page: Annotated[int, Field(description="Long sections are split into pages; ask for page 2, 3, ... to continue.")] = 1,
+    part: Annotated[int, Field(description="Long sections are split into parts of about 20,000 characters, counted from the start of the section; part 1 is the beginning. A section that is split says so at the start and end of each part, e.g. [part 1/3 of section 2.1].")] = 1,
 ) -> str:
-    """Given the `section_id`, return the content of the corresponding section in the document, including its subsections."""
+    """Retrieve the content of a specific section in the document: its heading and text, including all of its subsections."""
     text = _get(doc_id).read_section(section_id)
-    n = DEFAULT_PAGE_CHARS
-    pages = max(1, -(-len(text) // n))
-    if page < 1 or page > pages:
-        return f"Section {section_id} has {pages} page(s); page {page} does not exist."
-    chunk = text[(page - 1) * n: page * n]
-    if pages > 1:
-        chunk += f"\n\n[page {page}/{pages} of section {section_id}" + (
-            f"; call read_section with page={page + 1} for more]" if page < pages else "]")
+    n = DEFAULT_PART_CHARS
+    parts = max(1, -(-len(text) // n))
+    if part < 1 or part > parts:
+        return f"Section {section_id} has {parts} part(s); part {part} does not exist."
+    chunk = text[(part - 1) * n: part * n]
+    if parts > 1:
+        more = f"; call read_section with part={part + 1} for the next part" if part < parts else "; this is the last part"
+        chunk = (f"[part {part}/{parts} of section {section_id}]\n\n" + chunk +
+                 f"\n\n[end of part {part}/{parts} of section {section_id}{more}]")
     return chunk
 
 

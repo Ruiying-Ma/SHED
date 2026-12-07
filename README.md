@@ -138,7 +138,7 @@ The server provides these tools.
 |---|---|
 | `index_document(path)` | Builds the section tree and returns a `doc_id` and the numbered table of contents |
 | `get_toc(doc_id, max_depth, section_id)` | Returns the table of contents, optionally only the top levels or only one section's part |
-| `read_section(doc_id, section_id, page)` | Returns a section with its subsections, split into pages when it is long |
+| `read_section(doc_id, section_id, part)` | Returns a section with its subsections, split into parts of about 20,000 characters when it is long |
 | `list_documents()` | Lists the documents indexed in this session |
 
 ## Use from the command line

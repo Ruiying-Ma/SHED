@@ -55,10 +55,10 @@ SECTION_ID_DESCRIPTION = (
 
 # The MCP server's version: there the agent gets the TOC by calling index_document, and
 # read_section also takes the doc_id that index_document returns.
-MCP_AGENT_PROMPT = """Call `index_document(path)` to get the document's table of contents (TOC) and its `doc_id`.
-
-You can use the tool `read_section(doc_id, section_id)` to retrieve the content of a specific section in the document. The `section_id` corresponds to the number prefix in the TOC (the part before `|`).
-Use the TOC to identify relevant sections, and call `read_section` **as needed** to retrieve their content. Then, answer the query."""
+MCP_AGENT_PROMPT = """1. Get the document's table of contents (TOC) and its `doc_id`: call `index_document(path)` for a document you have not indexed yet, or `get_toc(doc_id)` for one you have. `list_documents()` lists the indexed documents and their `doc_id`s.
+2. Use the TOC to identify the sections relevant to the query.
+3. Call `read_section(doc_id, section_id)` **as needed** to retrieve their content.
+4. Answer the query."""
 
 MCP_INSTRUCTIONS = (
     "SHED gives you a document's table of contents (TOC) so you can read only the sections you "

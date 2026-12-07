@@ -11,10 +11,10 @@ is usually more accurate and much cheaper than reading the whole document.
 
 ## Workflow
 
-Call `index_document(path)` to get the document's table of contents (TOC) and its `doc_id`.
-
-You can use the tool `read_section(doc_id, section_id)` to retrieve the content of a specific section in the document. The `section_id` corresponds to the number prefix in the TOC (the part before `|`).
-Use the TOC to identify relevant sections, and call `read_section` **as needed** to retrieve their content. Then, answer the query.
+1. Get the document's table of contents (TOC) and its `doc_id`: call `index_document(path)` for a document you have not indexed yet, or `get_toc(doc_id)` for one you have. `list_documents()` lists the indexed documents and their `doc_id`s.
+2. Use the TOC to identify the sections relevant to the query.
+3. Call `read_section(doc_id, section_id)` **as needed** to retrieve their content.
+4. Answer the query.
 
 When you answer, cite the headings you used, so the user can check them.
 
@@ -44,11 +44,14 @@ call it with `max_depth=2` to see only the top two levels. Then, to see the subs
 part that looks relevant, call it with that part's `section_id`, e.g.
 `get_toc(doc_id, section_id="3.2", max_depth=2)` shows section 3.2 and its children.
 
-### `read_section(doc_id, section_id, page=1)`
+### `read_section(doc_id, section_id, part=1)`
 
-Returns the heading and text of a section, including all of its subsections. Read a parent to
-get a whole chapter, or a leaf to get one part. Section `0` holds the text before the first
-heading. Long sections come in pages; pass `page=2`, `page=3`, ... to continue.
+Retrieves the content of a specific section in the document: its heading and text, including
+all of its subsections. The `section_id` corresponds to the number prefix in the TOC (the part
+before `|`). Read a parent to get a whole chapter, or a leaf to get one part. Section `0` holds
+the text before the first heading. A long section is split into parts of about 20,000
+characters, counted from the start of the section. Each part starts and ends with a note such as
+`[part 1/3 of section 2.1]`; pass `part=2`, `part=3`, ... to read the rest.
 
 ### `list_documents()`
 

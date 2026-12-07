@@ -146,13 +146,15 @@ def test_mcp_server_tools(tmp_path):
 
 def test_read_section_paging(tmp_path, monkeypatch):
     from shed_tools import mcp_server
-    monkeypatch.setattr(mcp_server, "DEFAULT_PAGE_CHARS", 10)
+    monkeypatch.setattr(mcp_server, "DEFAULT_PART_CHARS", 10)
     p = tmp_path / "doc.md"
     p.write_text("# H\n\n" + "x" * 25)
     mcp_server.index_document(str(p))
-    first = mcp_server.read_section(str(p), "1", page=1)
-    assert "[page 1/3" in first
-    assert "does not exist" in mcp_server.read_section(str(p), "1", page=4)
+    first = mcp_server.read_section(str(p), "1", part=1)
+    assert first.startswith("[part 1/3 of section 1]")
+    assert first.endswith("[end of part 1/3 of section 1; call read_section with part=2 for the next part]")
+    assert mcp_server.read_section(str(p), "1", part=3).endswith("this is the last part]")
+    assert "does not exist" in mcp_server.read_section(str(p), "1", part=4)
 
 
 def test_mcp_server_has_paper_prompts(tmp_path):
@@ -218,3 +220,12 @@ def test_toc_one_line_per_section_and_section_subtree(tmp_path):
     assert doc.toc(max_depth=2).splitlines() == ["1 | Title", "1.1 | Part one and two", "1.2 | Other"]
     with pytest.raises(KeyError):
         doc.toc(section_id="9")
+
+
+def test_skill_has_current_workflow():
+    from pathlib import Path
+
+    from shed_tools.prompts import MCP_AGENT_PROMPT
+
+    skill = (Path(__file__).parent.parent / "plugin/skills/shed/SKILL.md").read_text()
+    assert MCP_AGENT_PROMPT in skill
