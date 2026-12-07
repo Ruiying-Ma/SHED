@@ -214,3 +214,19 @@ def test_toc_one_line_per_section_and_section_subtree(tmp_path):
     assert doc.toc(max_depth=2).splitlines() == ["1 | Title", "1.1 | Part one and two", "1.2 | Other"]
     with pytest.raises(KeyError):
         doc.toc(section_id="9")
+
+
+def test_auto_prefers_bookmarks_even_when_huridocs_is_up(tmp_path, monkeypatch):
+    from shed_tools.document import _resolve_backend
+    from shed_tools.layout import huridocs
+
+    monkeypatch.setattr(huridocs, "is_up", lambda *a, **k: True)
+    with_bookmarks = tmp_path / "o.pdf"
+    _pdf_with_outline(with_bookmarks)
+    assert _resolve_backend(str(with_bookmarks), "auto") == "outline"
+
+    without = tmp_path / "plain.pdf"
+    d = fitz.open()
+    d.new_page().insert_text((72, 72), "Hello")
+    d.save(str(without))
+    assert _resolve_backend(str(without), "auto") == "huridocs"

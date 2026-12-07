@@ -53,11 +53,10 @@ def _resolve_backend(path: str, backend: str) -> str:
     if ext != ".pdf":
         raise ValueError(f"Unsupported file type {ext!r}; supported: PDF, Markdown, HTML, DOCX")
     from .layout import huridocs, outline
-    if huridocs.is_up():
-        return "huridocs"
+    # Bookmarks come from the document's author and are usually exact, so prefer them.
     if outline.has_outline(path):
         return "outline"
-    if huridocs.docker_available():
+    if huridocs.is_up() or huridocs.docker_available():
         return "huridocs"
     raise RuntimeError(
         f"{path}: this PDF has no bookmarks, and no Huridocs server is running for SHED's layout "
