@@ -230,3 +230,19 @@ def test_auto_prefers_bookmarks_even_when_huridocs_is_up(tmp_path, monkeypatch):
     d.new_page().insert_text((72, 72), "Hello")
     d.save(str(without))
     assert _resolve_backend(str(without), "auto") == "huridocs"
+
+
+def test_plugin_versions_match_package():
+    """The Claude Code/Codex and Antigravity plugins carry the package's version."""
+    import json
+    from pathlib import Path
+
+    import shed_tools
+
+    root = Path(__file__).parent.parent
+    versions = {
+        "plugin/.claude-plugin/plugin.json": json.loads((root / "plugin/.claude-plugin/plugin.json").read_text())["version"],
+        ".claude-plugin/marketplace.json": json.loads((root / ".claude-plugin/marketplace.json").read_text())["plugins"][0]["version"],
+        ".antigravity-plugin/plugin.json": json.loads((root / ".antigravity-plugin/plugin.json").read_text())["version"],
+    }
+    assert set(versions.values()) == {shed_tools.__version__}, versions
