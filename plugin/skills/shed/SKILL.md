@@ -22,11 +22,13 @@ When you answer, cite the headings you used, so the user can check them.
 
 ### `index_document(path, backend="auto", fast=true, include_list_items=false, strip_numbering=false)`
 
-Builds the document's section hierarchy and returns its `doc_id` and TOC. Call it first for
-every document. Indexing is cached, so calling it again on the same file is cheap.
+Builds the document's section hierarchy and returns its `doc_id` and TOC. Call it once for each
+document you have not indexed yet. Indexing is cached, so calling it again on the same file is
+cheap.
 
 - `path`: a PDF, Markdown, HTML or DOCX file.
-- `backend`: leave `auto` in most cases. PDFs without bookmarks use the Huridocs layout service
+- `backend`: leave `auto` in most cases. The other values are `huridocs`, `outline` (PDF
+  bookmarks), `markdown`, `html` and `docx`. PDFs without bookmarks use the Huridocs layout service
   (Docker), which SHED starts automatically the first time. That download is several GB, so tell
   the user before the first such run. PDFs with bookmarks, and Markdown, HTML and DOCX files,
   need nothing extra.
@@ -44,6 +46,11 @@ call it with `max_depth=2` to see only the top two levels. Then, to see the subs
 part that looks relevant, call it with that part's `section_id`, e.g.
 `get_toc(doc_id, section_id="3.2", max_depth=2)` shows section 3.2 and its children.
 
+- `doc_id`: the `doc_id` of the document, as returned by `index_document`.
+- `max_depth`: the number of TOC levels to show, counted from the top level, or from `section_id`
+  when given (1 = only that level).
+- `section_id`: show only this section and its subsections.
+
 ### `read_section(doc_id, section_id, part=1)`
 
 Retrieves the content of a specific section in the document: its heading and text, including
@@ -51,7 +58,13 @@ all of its subsections. The `section_id` corresponds to the number prefix in the
 before `|`). Read a parent to get a whole chapter, or a leaf to get one part. Section `0` holds
 the text before the first heading. A long section is split into parts of about 20,000
 characters, counted from the start of the section. Each part starts and ends with a note such as
-`[part 1/3 of section 2.1]`; pass `part=2`, `part=3`, ... to read the rest.
+`[part 1/3 of section x]`; pass `part=2`, `part=3`, ... to read the rest.
+
+- `doc_id`: the `doc_id` of the document, as returned by `index_document`.
+- `section_id`: the number prefix in the TOC (the part before `|`) that identifies the section to
+  read. For example, if the TOC entry is `1.1.1 | 1.1 Subsection A1`, the `section_id` would be
+  `1.1.1`.
+- `part`: which part of a long section to return; part 1 is the beginning of the section.
 
 ### `list_documents()`
 

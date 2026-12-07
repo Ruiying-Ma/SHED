@@ -172,37 +172,31 @@ def test_mcp_server_has_paper_prompts(tmp_path):
 
     asyncio.run(run())
     out = mcp_server.index_document(str(p))
-    assert out.startswith(TOC_INSTRUCTIONS)
+    assert out.startswith("doc_id: ")  # the TOC rules are in the server instructions only
     assert "TABLE OF CONTENTS (TOC):\n" in out
 
 
-def test_toc_instructions_only_for_clients_without_server_instructions(tmp_path):
-    from types import SimpleNamespace
+def test_mcp_text_comes_from_skill():
+    """Every tool and argument the MCP server exposes has a description from SKILL.md, and the
+    server instructions hold the skill's intro, workflow and TOC instructions but not its Tools."""
+    from shed_tools import mcp_server, prompts
 
-    from shed_tools import mcp_server
-    from shed_tools.prompts import TOC_INSTRUCTIONS
+    instructions = mcp_server.mcp.instructions
+    assert instructions == prompts.MCP_INSTRUCTIONS
+    assert instructions.startswith("SHED builds")
+    assert "## Workflow" in instructions and "## Reading the TOC" in instructions
+    assert "## Tools" not in instructions and "### `" not in instructions
+    assert prompts.TOC_INSTRUCTIONS in instructions
 
-    p = tmp_path / "doc.md"
-    p.write_text(MD)
+    async def run():
+        tools = await mcp_server.mcp.list_tools()
+        assert {t.name for t in tools} == set(prompts.TOOLS)
+        for t in tools:
+            assert t.description == prompts.tool_description(t.name)
+            for arg, schema in t.input_schema["properties"].items():
+                assert schema.get("description") == prompts.arg_description(t.name, arg), (t.name, arg)
 
-    def ctx(name):
-        info = SimpleNamespace(name=name)
-        session = SimpleNamespace(client_params=SimpleNamespace(client_info=info))
-        return SimpleNamespace(request_context=SimpleNamespace(session=session))
-
-    for name in mcp_server.CLIENTS_WITH_INSTRUCTIONS:
-        assert mcp_server.index_document(str(p), ctx=ctx(name)).startswith("doc_id: ")
-    assert mcp_server.index_document(str(p), ctx=ctx("cursor")).startswith(TOC_INSTRUCTIONS)
-    assert mcp_server.index_document(str(p)).startswith(TOC_INSTRUCTIONS)  # no client info
-
-
-def test_skill_has_current_toc_instructions():
-    from pathlib import Path
-
-    from shed_tools.prompts import TOC_INSTRUCTIONS
-
-    skill = (Path(__file__).parent.parent / "plugin/skills/shed/SKILL.md").read_text()
-    assert TOC_INSTRUCTIONS.replace("TOC INSTRUCTIONS:\n", "", 1) in skill
+    asyncio.run(run())
 
 
 def test_toc_one_line_per_section_and_section_subtree(tmp_path):
@@ -220,12 +214,3 @@ def test_toc_one_line_per_section_and_section_subtree(tmp_path):
     assert doc.toc(max_depth=2).splitlines() == ["1 | Title", "1.1 | Part one and two", "1.2 | Other"]
     with pytest.raises(KeyError):
         doc.toc(section_id="9")
-
-
-def test_skill_has_current_workflow():
-    from pathlib import Path
-
-    from shed_tools.prompts import MCP_AGENT_PROMPT
-
-    skill = (Path(__file__).parent.parent / "plugin/skills/shed/SKILL.md").read_text()
-    assert MCP_AGENT_PROMPT in skill

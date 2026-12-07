@@ -45,6 +45,10 @@ path = "src/shed_tools/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/shed_tools"]
 
+# The MCP server reads its instructions and tool descriptions from the skill.
+[tool.hatch.build.targets.wheel.force-include]
+"plugin/skills/shed/SKILL.md" = "shed_tools/SKILL.md"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests"]

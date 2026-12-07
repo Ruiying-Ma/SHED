@@ -1,71 +1,84 @@
-"""Prompts for an agent that reads a document through SHED's table of contents.
+"""The text SHED's MCP server shows the agent, read from the Claude Code skill (SKILL.md).
 
-These are the prompts of the agent in the SHED paper (arXiv:2609.33322). The MCP server and the
-Claude Code skill use them, so an agent gets them without any setup. To build your own agent,
-use SYSTEM_PROMPT as (part of) the system prompt, put the TOC from `Document.toc()` in the user
-message after the query, and describe the `section_id` argument of your read_section tool with
-SECTION_ID_DESCRIPTION:
+SKILL.md is the only place this text is written, so the MCP server and the skill always say the
+same thing. Its layout is part of the contract:
 
-    from shed_tools.prompts import SYSTEM_PROMPT, SECTION_ID_DESCRIPTION, user_message
+    ---front matter---
+    # Title
+    intro paragraph                       -> server instructions
+    ## Workflow                           -> server instructions
+    ## Tools
+    ### `tool_name(args...)`               -> description of that tool
+    description paragraph(s)
+    - `arg`: description                  -> description of that argument
+    ## Reading the TOC                    -> server instructions (TOC_INSTRUCTIONS)
 
-Add your own task instructions (answer format, domain hints) before SYSTEM_PROMPT; the paper's
-agent used a short task description such as "Answer the query using only the information
-provided in the document."
+The wheel ships a copy of plugin/skills/shed/SKILL.md as shed_tools/SKILL.md (see pyproject.toml);
+in a source checkout the plugin's file is read directly.
 """
+import re
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
-TOC_INSTRUCTIONS = """TOC INSTRUCTIONS:
-- Each line of TOC represents a single section in the document.
-- The lines are listed in the document's reading order.
-- Each line begins with a number prefix that indicates the section's hierarchy level. The prefix is separated from the section title by `|`.
-- The section title itself may contain numbers. The hierarchy level is determined **only** by the number prefix, **not** by any numbers in the section title.
-- Section `0`, when present, holds the text that comes before the first heading, such as a title page, an abstract or a contract preamble.
-
-**Example:**
-
-```
-1 | Title
-1.1 | 1 Section A
-1.1.1 | 1.1 Subsection A1
-1.2 | Section B
-```
-
-- `1 | Title` indicates that "Title" is the top-level section.
-- `1.1 | 1 Section A` indicates that "1 Section A" is a second-level section under "Title".
-- `1.1.1 | 1.1 Subsection A1` indicates that "1.1 Subsection A1" is a subsection under "1 Section A".
-- `1.2 | Section B` indicates that "Section B" is another second-level section under "Title".
-- Numbers inside the titles (e.g., "1 Section A" or "1.1 Subsection A1") are part of the section name and **do not affect the hierarchy**. The hierarchy is determined **only** by the number prefix before the `|`.
-
-You can use the TOC to understand the document's structure and help answer the query."""
-
-TOC_PROMPT = "You are also given the document's table of contents (TOC).\n\n" + TOC_INSTRUCTIONS
-
-AGENT_PROMPT = """Initially, you are only provided with:
-- The query
-- The table of contents of the document
-
-You can use the tool `read_section(section_id)` to retrieve the content of a specific section in the document. The `section_id` corresponds to the number prefix in the TOC (the part before `|`).
-Use the TOC to identify relevant sections, and call `read_section` **as needed** to retrieve their content. Then, answer the query following the instructions above."""
-
-SYSTEM_PROMPT = TOC_PROMPT + "\n\n" + AGENT_PROMPT
-
-SECTION_ID_DESCRIPTION = (
-    "The number prefix in the TOC (the part before `|`) that identifies the section to read. "
-    "For example, if the TOC entry is `1.1.1 | 1.1 Subsection A1`, the `section_id` would be `1.1.1`."
-)
-
-# The MCP server's version: there the agent gets the TOC by calling index_document, and
-# read_section also takes the doc_id that index_document returns.
-MCP_AGENT_PROMPT = """1. Get the document's table of contents (TOC) and its `doc_id`: call `index_document(path)` for a document you have not indexed yet, or `get_toc(doc_id)` for one you have. `list_documents()` lists the indexed documents and their `doc_id`s.
-2. Use the TOC to identify the sections relevant to the query.
-3. Call `read_section(doc_id, section_id)` **as needed** to retrieve their content.
-4. Answer the query."""
-
-MCP_INSTRUCTIONS = (
-    "SHED gives you a document's table of contents (TOC) so you can read only the sections you "
-    "need instead of the whole document.\n\n" + MCP_AGENT_PROMPT + "\n\n" + TOC_INSTRUCTIONS
-)
+_PACKAGED = Path(__file__).with_name("SKILL.md")
+_CHECKOUT = Path(__file__).resolve().parents[2] / "plugin" / "skills" / "shed" / "SKILL.md"
+TOOLS_HEADING = "Tools"
+TOC_HEADING = "Reading the TOC"
 
 
-def user_message(query: str, toc: str) -> str:
-    """The first user message of the paper's agent: the query, then the TOC."""
-    return f"QUERY:\n{query.strip()}\n\nTABLE OF CONTENTS (TOC):\n{toc.strip()}"
+def skill_path() -> Path:
+    # Prefer the plugin's file in a source checkout, so edits to it take effect without a rebuild.
+    return _CHECKOUT if _CHECKOUT.exists() else _PACKAGED
+
+
+def _unwrap(text: str) -> str:
+    """Join hard-wrapped lines into one line per paragraph."""
+    return "\n\n".join(" ".join(p.split()) for p in re.split(r"\n\s*\n", text.strip()) if p.strip())
+
+
+def _sections(body: str) -> Tuple[str, List[Tuple[str, str]]]:
+    """(text before the first "## ", [(heading, text), ...])."""
+    parts = re.split(r"^## +(.+?) *$", body, flags=re.M)
+    return parts[0], [(parts[i].strip(), parts[i + 1].strip()) for i in range(1, len(parts), 2)]
+
+
+def _tools(text: str) -> Dict[str, Dict]:
+    tools = {}
+    parts = re.split(r"^### +`([A-Za-z_][A-Za-z0-9_]*)\(.*?\)` *$", text, flags=re.M)
+    for i in range(1, len(parts), 2):
+        block = parts[i + 1]
+        m = re.search(r"^- `", block, flags=re.M)
+        desc, bullets = (block[:m.start()], block[m.start():]) if m else (block, "")
+        args = {}
+        for b in re.split(r"^- ", bullets, flags=re.M):
+            am = re.match(r"`([A-Za-z_][A-Za-z0-9_]*)`: *(.*)", b, flags=re.S)
+            if am:
+                args[am.group(1)] = " ".join(am.group(2).split())
+        tools[parts[i]] = {"description": _unwrap(desc), "args": args}
+    return tools
+
+
+def load(path: Optional[Path] = None) -> Tuple[str, str, Dict[str, Dict]]:
+    """(server instructions, TOC instructions, {tool: {"description", "args"}}) from SKILL.md."""
+    text = (path or skill_path()).read_text(encoding="utf-8")
+    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)  # front matter
+    text = re.sub(r"\A\s*# .*\n", "", text)                     # title
+    intro, sections = _sections(text)
+    kept = [intro.strip()] + [f"## {h}\n\n{t}" for h, t in sections if h != TOOLS_HEADING]
+    by_heading = dict(sections)
+    return ("\n\n".join(k for k in kept if k), by_heading.get(TOC_HEADING, ""),
+            _tools(by_heading.get(TOOLS_HEADING, "")))
+
+
+MCP_INSTRUCTIONS, TOC_INSTRUCTIONS, TOOLS = load()
+
+
+def tool_description(tool: str) -> str:
+    return TOOLS[tool]["description"]
+
+
+def arg_description(tool: str, arg: str) -> str:
+    return TOOLS[tool]["args"][arg]
+
+
+SECTION_ID_DESCRIPTION = arg_description("read_section", "section_id")
