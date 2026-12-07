@@ -36,7 +36,7 @@ dev = ["pytest>=8", "python-docx>=1.1"]
 shed-tools = "shed_tools.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/ucbepic/shed"
+Homepage = "https://github.com/Ruiying-Ma/SHED"
 Paper = "https://arxiv.org/abs/2609.33322"
 
 [tool.hatch.version]

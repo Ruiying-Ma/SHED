@@ -2,11 +2,11 @@
 
 # SHED
 
-[![Paper](https://img.shields.io/badge/Paper-arXiv%3A2609.33322-b31b1b)](https://arxiv.org/abs/2609.33322)
+[![arXiv](https://img.shields.io/badge/arXiv-2609.33322-b31b1b)](https://arxiv.org/abs/2609.33322)
 [![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Cursor%20%7C%20Codex-blue)](#use-with-an-agent)
 [![MCP server](https://img.shields.io/badge/MCP-server-orange)](#other-mcp-clients)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](#install)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](https://github.com/Ruiying-Ma/SHED/blob/main/LICENSE)
 
 </div>
 
@@ -41,9 +41,9 @@ SHED has two steps.
 
 ### Example
 
-[`examples/report.pdf`](examples/report.pdf) is a one-page report. SHED infers the hierarchy from the heading styles.
+[`examples/report.pdf`](https://github.com/Ruiying-Ma/SHED/blob/main/examples/report.pdf) is a one-page report. SHED infers the hierarchy from the heading styles.
 
-<img src="examples/report.png" alt="The example report" width="420">
+<img src="https://raw.githubusercontent.com/Ruiying-Ma/SHED/main/examples/report.png" alt="The example report" width="420">
 
 `get_toc` returns the numbered table of contents. The number before `|` is the section id added by SHED.
 
@@ -105,7 +105,7 @@ shed-tools huridocs stop
 Add the marketplace and install the plugin. The plugin includes the MCP server and a skill that tells Claude how to read documents section by section.
 
 ```
-/plugin marketplace add ucbepic/shed
+/plugin marketplace add Ruiying-Ma/SHED
 /plugin install shed@shed
 ```
 
@@ -160,7 +160,7 @@ print(doc.toc())
 print(doc.read_section("2.1"))
 ```
 
-To use SHED in your own agent framework, give the agent a tool that calls `doc.read_section`. The [examples](examples/) folder has a LangChain agent that does this.
+To use SHED in your own agent framework, give the agent a tool that calls `doc.read_section`. The [examples](https://github.com/Ruiying-Ma/SHED/tree/main/examples) folder has a LangChain agent that does this.
 
 ## Options
 
@@ -180,11 +180,11 @@ SHED caches each index in `~/.cache/shed`, keyed by the file's content, so index
 SHED implements the paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322).
 
 ```bibtex
-@article{ma2026shed,
-  title   = {Robust Hierarchical Structures for Agentic Document Analysis},
-  author  = {Ma, Ruiying and Lin, Yiming and Parameswaran, Aditya G.},
-  journal = {arXiv preprint arXiv:2609.33322},
-  year    = {2026}
+@article{ma2026robust,
+  title={Robust Hierarchical Structures for Agentic Document Analysis},
+  author={Ma, Ruiying and Lin, Yiming and Parameswaran, Aditya G},
+  journal={arXiv preprint arXiv:2609.33322},
+  year={2026}
 }
 ```
 
