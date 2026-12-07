@@ -30,9 +30,9 @@ class FeatureExtractor:
         self.thresh_rect = thresh_rect
         # refer to https://github.com/stanfordnlp/pdf-struct/blob/main/pdf_struct/features/listing/en.py
         self._LIST_TEMPLATES = [
-            '^[ \t]*\([ \t]*{num}[ \t]*\)', 
-            '^[ \t]*{num}[ \t]*\. ', 
-            '^[ \t]*{num}[ \t]*\)', 
+            '^[ \t]*\\([ \t]*{num}[ \t]*\\)', 
+            '^[ \t]*{num}[ \t]*\\. ', 
+            '^[ \t]*{num}[ \t]*\\)', 
             '^[ \t]*§[ \t]*{num}', 
             '^[ \t]*{num}[ \t]*:', 
             '^[ \t]*ARTICLE[ \t]*{num}', 
@@ -48,8 +48,8 @@ class FeatureExtractor:
             "numeric": "(?P<num>[1-9][0-9]*)",
             "roman_upper": "(?P<num>(?=.)M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3}))", # https://dev.to/alexdjulin/a-python-regex-to-validate-roman-numerals-2g99
             "roman_lower": "(?P<num>(?=.)m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3}))",
-            "numeric_multilevel": "(?P<num>[1-9][0-9]*(?:[\.-][1-9][0-9]*)*[\.-][1-9][0-9]*)",
-            "bullet": '(?P<num>[・\-*+•‣⁃○∙◦⦾⦿\uE000-\uF8FF\u0083\u00be\u2022])',
+            "numeric_multilevel": "(?P<num>[1-9][0-9]*(?:[\\.-][1-9][0-9]*)*[\\.-][1-9][0-9]*)",
+            "bullet": '(?P<num>[・\\-*+•‣⁃○∙◦⦾⦿\uE000-\uF8FF\u0083\u00be\u2022])',
         }
 
         self._m_list_type_to_patterns = dict()

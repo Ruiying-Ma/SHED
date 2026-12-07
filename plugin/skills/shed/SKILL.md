@@ -11,19 +11,36 @@ is usually more accurate and much cheaper than reading the whole document.
 
 ## Workflow
 
-1. **Index the document.** Call `index_document(path)`. It returns a `doc_id`
-   and the TOC, one `section_id | heading` line per section, for example
-   `2.1 | 1.1 Subsection A1`. The `section_id` is the part before `|`. The
-   document's own numbering after `|` may differ from it.
-2. **Plan from the TOC.** Decide which sections can contain the answer. Many
-   questions can be answered from the TOC alone (for example "Does the report
-   cover X?"). In that case answer without reading anything.
-3. **Read selectively.** Call `read_section(doc_id, section_id)` for the
-   sections you picked. A section includes all of its subsections, so read a
-   parent to get a whole chapter, or a leaf to get one part. Long sections come
-   in pages; pass `page=2`, `page=3`, ... to continue.
-4. **Answer with references.** Cite the section ids and headings you used, so
-   the user can check them.
+Call `index_document(path)` to get the document's table of contents (TOC) and its `doc_id`.
+
+You can use the tool `read_section(doc_id, section_id)` to retrieve the content of a specific section in the document. The `section_id` corresponds to the number prefix in the TOC (the part before `|`).
+Use the TOC to identify relevant sections, and call `read_section` **as needed** to retrieve their content. Then, answer the query.
+
+Many queries can be answered from the TOC alone (for example "Does the report cover X?"). In that case, answer without calling `read_section`. When you answer, cite the section ids and headings you used, so the user can check them.
+
+## Reading the TOC
+
+- Each line of TOC represents a single section in the document.
+- The lines are listed in the document's reading order.
+- Each line begins with a number prefix that indicates the section's hierarchy level. The prefix is separated from the section title by `|`.
+- The section title itself may contain numbers. The hierarchy level is determined **only** by the number prefix, **not** by any numbers in the section title.
+
+**Example:**
+
+```
+1 | Title
+1.1 | 1 Section A
+1.1.1 | 1.1 Subsection A1
+1.2 | Section B
+```
+
+- `1 | Title` indicates that "Title" is the top-level section.
+- `1.1 | 1 Section A` indicates that "1 Section A" is a second-level section under "Title".
+- `1.1.1 | 1.1 Subsection A1` indicates that "1.1 Subsection A1" is a subsection under "1 Section A".
+- `1.2 | Section B` indicates that "Section B" is another second-level section under "Title".
+- Numbers inside the titles (e.g., "1 Section A" or "1.1 Subsection A1") are part of the section name and **do not affect the hierarchy**. The hierarchy is determined **only** by the number prefix before the `|`.
+
+You can use the TOC to understand the document's structure and help answer the query.
 
 ## Tips
 
@@ -37,4 +54,6 @@ is usually more accurate and much cheaper than reading the whole document.
   which SHED starts automatically the first time. That download is several GB,
   so tell the user before the first such run. PDFs with bookmarks, and
   Markdown, HTML and DOCX files, need nothing extra.
+- A section includes all of its subsections, so read a parent to get a whole chapter, or a
+  leaf to get one part. Long sections come in pages; pass `page=2`, `page=3`, ... to continue.
 - Indexing is cached, so calling `index_document` again on the same file is cheap.

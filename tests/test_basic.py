@@ -153,3 +153,22 @@ def test_read_section_paging(tmp_path, monkeypatch):
     first = mcp_server.read_section(str(p), "1", page=1)
     assert "[page 1/3" in first
     assert "does not exist" in mcp_server.read_section(str(p), "1", page=4)
+
+
+def test_mcp_server_has_paper_prompts(tmp_path):
+    from shed_tools import mcp_server
+    from shed_tools.prompts import SECTION_ID_DESCRIPTION, TOC_INSTRUCTIONS
+
+    p = tmp_path / "doc.md"
+    p.write_text(MD)
+
+    async def run():
+        assert TOC_INSTRUCTIONS in mcp_server.mcp.instructions
+        tools = {t.name: t for t in await mcp_server.mcp.list_tools()}
+        schema = tools["read_section"].input_schema["properties"]["section_id"]
+        assert schema["description"] == SECTION_ID_DESCRIPTION
+
+    asyncio.run(run())
+    out = mcp_server.index_document(str(p))
+    assert out.startswith(TOC_INSTRUCTIONS)
+    assert "TABLE OF CONTENTS (TOC):\n" in out

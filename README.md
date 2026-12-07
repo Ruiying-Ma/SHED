@@ -160,7 +160,17 @@ print(doc.toc())
 print(doc.read_section("2.1"))
 ```
 
-To use SHED in your own agent framework, give the agent a tool that calls `doc.read_section`. The [examples](https://github.com/Ruiying-Ma/SHED/tree/main/examples) folder has a LangChain agent that does this.
+To use SHED in your own agent framework, give the agent a tool that calls `doc.read_section`, and use the prompts of the paper's agent, which come with SHED:
+
+```python
+from shed_tools.prompts import SYSTEM_PROMPT, SECTION_ID_DESCRIPTION, user_message
+
+system_prompt = "Answer the query using only the information in the document.\n\n" + SYSTEM_PROMPT
+first_message = user_message("What was the 2023 revenue?", doc.toc())
+# describe your read_section tool's section_id argument with SECTION_ID_DESCRIPTION
+```
+
+The MCP server and the Claude Code skill already include these prompts. The [examples](https://github.com/Ruiying-Ma/SHED/tree/main/examples) folder has a LangChain agent that uses them.
 
 ## Options
 

@@ -8,12 +8,14 @@ Tools: index_document, get_toc, read_section, list_documents.
 import functools
 import json
 import os
-from typing import Dict, Optional
+from typing import Annotated, Dict, Optional
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import Field
 
 from . import __version__
+from .prompts import MCP_INSTRUCTIONS, SECTION_ID_DESCRIPTION, TOC_INSTRUCTIONS
 from .document import Document, cache_dir
 from .toc import TocOptions
 
@@ -23,12 +25,7 @@ DEFAULT_PAGE_CHARS = int(os.environ.get("SHED_PAGE_CHARS", "20000"))
 mcp = MCPServer(
     "shed",
     version=__version__,
-    instructions=(
-        "SHED gives you a document's table of contents (TOC) so you can read only the sections you "
-        "need instead of the whole document. Workflow: call index_document(path) once; read the TOC "
-        "it returns; call read_section(doc_id, section_id) for the sections relevant to the task. "
-        "Answer from the TOC alone when it suffices."
-    ),
+    instructions=MCP_INSTRUCTIONS,
 )
 
 _docs: Dict[str, Document] = {}
@@ -109,14 +106,14 @@ def index_document(path: str, backend: str = "auto", fast: bool = True,
         include_list_items: also list numbered clauses/list items as sections (useful for contracts)
         strip_numbering: remove the document's own numbering ("1.2", "Item 7.") from headings
 
-    Returns a header line with the doc_id, then one "section_id | heading" line per section.
+    Returns how to read the TOC, the doc_id, then one "section_id | heading" line per section.
     Indexing is cached, so calling this again is cheap.
     """
     key = _doc_id(path)
     doc = _load(key, backend, fast, include_list_items, strip_numbering)
     s = doc.summary()
-    header = (f"doc_id: {key}\nbackend: {s['backend']}  sections: {s['num_sections']}  "
-              f"max depth: {s['max_depth']}\n\nTABLE OF CONTENTS (section_id | heading):\n")
+    header = (f"{TOC_INSTRUCTIONS}\n\ndoc_id: {key}\nbackend: {s['backend']}  sections: {s['num_sections']}  "
+              f"max depth: {s['max_depth']}\n\nTABLE OF CONTENTS (TOC):\n")
     toc = doc.toc()
     if not toc:
         toc = "(the document is empty)"
@@ -137,14 +134,12 @@ def get_toc(doc_id: str, max_depth: Optional[int] = None) -> str:
 
 @mcp.tool()
 @_agent_errors
-def read_section(doc_id: str, section_id: str, page: int = 1) -> str:
-    """Return the heading and full text of a section, including its subsections.
-
-    Args:
-        doc_id: the doc_id (or path) returned by index_document
-        section_id: the number before "|" in the TOC, e.g. "2.1"
-        page: long sections are split into pages; ask for page 2, 3, ... to continue
-    """
+def read_section(
+    doc_id: Annotated[str, Field(description="The doc_id (or path) returned by index_document.")],
+    section_id: Annotated[str, Field(description=SECTION_ID_DESCRIPTION)],
+    page: Annotated[int, Field(description="Long sections are split into pages; ask for page 2, 3, ... to continue.")] = 1,
+) -> str:
+    """Given the `section_id`, return the content of the corresponding section in the document, including its subsections."""
     text = _get(doc_id).read_section(section_id)
     n = DEFAULT_PAGE_CHARS
     pages = max(1, -(-len(text) // n))
