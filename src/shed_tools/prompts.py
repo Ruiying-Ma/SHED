@@ -18,6 +18,7 @@ TOC_INSTRUCTIONS = """TOC INSTRUCTIONS:
 - The lines are listed in the document's reading order.
 - Each line begins with a number prefix that indicates the section's hierarchy level. The prefix is separated from the section title by `|`.
 - The section title itself may contain numbers. The hierarchy level is determined **only** by the number prefix, **not** by any numbers in the section title.
+- Section `0`, when present, holds the text that comes before the first heading, such as a title page, an abstract or a contract preamble.
 
 **Example:**
 

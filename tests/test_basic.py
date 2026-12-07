@@ -192,3 +192,12 @@ def test_toc_instructions_only_for_clients_without_server_instructions(tmp_path)
         assert mcp_server.index_document(str(p), ctx=ctx(name)).startswith("doc_id: ")
     assert mcp_server.index_document(str(p), ctx=ctx("cursor")).startswith(TOC_INSTRUCTIONS)
     assert mcp_server.index_document(str(p)).startswith(TOC_INSTRUCTIONS)  # no client info
+
+
+def test_skill_has_current_toc_instructions():
+    from pathlib import Path
+
+    from shed_tools.prompts import TOC_INSTRUCTIONS
+
+    skill = (Path(__file__).parent.parent / "plugin/skills/shed/SKILL.md").read_text()
+    assert TOC_INSTRUCTIONS.replace("TOC INSTRUCTIONS:\n", "", 1) in skill

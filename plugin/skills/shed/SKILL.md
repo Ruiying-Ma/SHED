@@ -16,7 +16,41 @@ Call `index_document(path)` to get the document's table of contents (TOC) and it
 You can use the tool `read_section(doc_id, section_id)` to retrieve the content of a specific section in the document. The `section_id` corresponds to the number prefix in the TOC (the part before `|`).
 Use the TOC to identify relevant sections, and call `read_section` **as needed** to retrieve their content. Then, answer the query.
 
-Many queries can be answered from the TOC alone (for example "Does the report cover X?"). In that case, answer without calling `read_section`. When you answer, cite the section ids and headings you used, so the user can check them.
+When you answer, cite the headings you used, so the user can check them.
+
+## Tools
+
+### `index_document(path, backend="auto", fast=true, include_list_items=false, strip_numbering=false)`
+
+Builds the document's section hierarchy and returns its `doc_id` and TOC. Call it first for
+every document. Indexing is cached, so calling it again on the same file is cheap.
+
+- `path`: a PDF, Markdown, HTML or DOCX file.
+- `backend`: leave `auto` in most cases. PDFs without bookmarks use the Huridocs layout service
+  (Docker), which SHED starts automatically the first time. That download is several GB, so tell
+  the user before the first such run. PDFs with bookmarks, and Markdown, HTML and DOCX files,
+  need nothing extra.
+- `fast`: for Huridocs, uses the quicker models (default). Set to `false` to use the slower VGT
+  model, which the paper used and which can find different headers.
+- `include_list_items`: set to `true` for contracts whose clauses are numbered list items, so
+  each clause becomes a section.
+- `strip_numbering`: set to `true` to remove the document's own numbering, e.g. "Item 7." or
+  "1.2", from headings.
+
+### `get_toc(doc_id, max_depth=None)`
+
+Returns the TOC of an indexed document again. For a very long TOC, call it with `max_depth=2`
+first, then read deeper parts as needed.
+
+### `read_section(doc_id, section_id, page=1)`
+
+Returns the heading and text of a section, including all of its subsections. Read a parent to
+get a whole chapter, or a leaf to get one part. Section `0` holds the text before the first
+heading. Long sections come in pages; pass `page=2`, `page=3`, ... to continue.
+
+### `list_documents()`
+
+Lists the documents indexed in this session, with their `doc_id`s.
 
 ## Reading the TOC
 
@@ -24,6 +58,7 @@ Many queries can be answered from the TOC alone (for example "Does the report co
 - The lines are listed in the document's reading order.
 - Each line begins with a number prefix that indicates the section's hierarchy level. The prefix is separated from the section title by `|`.
 - The section title itself may contain numbers. The hierarchy level is determined **only** by the number prefix, **not** by any numbers in the section title.
+- Section `0`, when present, holds the text that comes before the first heading, such as a title page, an abstract or a contract preamble.
 
 **Example:**
 
@@ -41,19 +76,3 @@ Many queries can be answered from the TOC alone (for example "Does the report co
 - Numbers inside the titles (e.g., "1 Section A" or "1.1 Subsection A1") are part of the section name and **do not affect the hierarchy**. The hierarchy is determined **only** by the number prefix before the `|`.
 
 You can use the TOC to understand the document's structure and help answer the query.
-
-## Tips
-
-- Section `0` holds text that comes before the first heading, such as a title
-  page, an abstract or a contract preamble.
-- For a very long TOC, call `get_toc(doc_id, max_depth=2)` first, then read
-  deeper parts as needed.
-- For contracts whose clauses are numbered list items, index with
-  `include_list_items=true` so each clause becomes a section.
-- Backends: PDFs without bookmarks need the Huridocs layout service (Docker),
-  which SHED starts automatically the first time. That download is several GB,
-  so tell the user before the first such run. PDFs with bookmarks, and
-  Markdown, HTML and DOCX files, need nothing extra.
-- A section includes all of its subsections, so read a parent to get a whole chapter, or a
-  leaf to get one part. Long sections come in pages; pass `page=2`, `page=3`, ... to continue.
-- Indexing is cached, so calling `index_document` again on the same file is cheap.
