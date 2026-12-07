@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "shed",
+  "displayName": "SHED",
+  "description": "Read long documents by their table of contents: SHED builds a document's section hierarchy so the agent reads only the sections it needs.",
+  "version": "0.1.0",
+  "author": { "name": "UC Berkeley EPIC Data Lab" },
+  "homepage": "https://github.com/Ruiying-Ma/SHED",
+  "repository": "https://github.com/Ruiying-Ma/SHED",
+  "license": "MIT",
+  "keywords": ["documents", "pdf", "table-of-contents", "rag", "mcp"],
+  "skills": "plugin/skills"
+}

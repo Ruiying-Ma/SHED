@@ -3,8 +3,7 @@
 # SHED
 
 [![arXiv](https://img.shields.io/badge/arXiv-2609.33322-b31b1b)](https://arxiv.org/abs/2609.33322)
-[![Works with](https://img.shields.io/badge/Works%20with-Claude%20Code%2C%20Codex-blue)](#use-with-an-agent)
-[![MCP server](https://img.shields.io/badge/MCP-server-orange)](#other-mcp-clients)
+[![Works with Claude Code, Codex and Antigravity](https://raw.githubusercontent.com/Ruiying-Ma/SHED/main/assets/works-with.svg)](#use-with-an-agent)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)](#install)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](https://github.com/Ruiying-Ma/SHED/blob/main/LICENSE)
 
@@ -22,7 +21,7 @@ SHED (Semantic Hierarchy Extraction for Documents) is a non-LLM document retriev
 - [Use with an agent](#use-with-an-agent)
   - [Claude Code](#claude-code)
   - [Codex](#codex)
-  - [Other MCP clients](#other-mcp-clients)
+  - [Antigravity](#antigravity)
 - [Use from the command line](#use-from-the-command-line)
 - [Use from Python](#use-from-python)
 - [Citation](#citation)
@@ -116,39 +115,55 @@ The details of each tool, with its options, are in [SKILL.md](https://github.com
 
 ## Use with an agent
 
+Add the marketplace and install the plugin. The plugin includes the MCP server and a skill that tells the agent how to read documents section by section.
+
 ### Claude Code
-
-Add the marketplace and install the plugin. The plugin includes the MCP server and a skill that tells Claude how to read documents section by section.
-
+To install, log in Claude Code and run the following commands inside the session:
 ```
+$ claude
 /plugin marketplace add Ruiying-Ma/SHED
 /plugin install shed@shed
 ```
 
+To uninstall (inside your Claude Code session):
+
+```
+/plugin uninstall shed@shed
+/plugin marketplace remove shed
+```
+
 ### Codex
 
-Add the server to `~/.codex/config.toml`.
+Run in CLI:
 
-```toml
-[mcp_servers.shed]
-command = "uvx"
-args = ["shed-tools", "serve"]
+```bash
+$ codex plugin marketplace add Ruiying-Ma/SHED
+$ codex plugin add shed@shed
 ```
 
-### Other MCP clients
+To uninstall (in CLI):
 
-Add the server to your client's MCP configuration, e.g. in Claude Desktop, Cursor or VS Code.
-
-```json
-{
-  "mcpServers": {
-    "shed": {
-      "command": "uvx",
-      "args": ["shed-tools", "serve"]
-    }
-  }
-}
+```bash
+$ codex plugin remove shed@shed
+$ codex plugin marketplace remove shed
 ```
+
+To add only the MCP server, without the skill, run `codex mcp add shed -- uvx shed-tools serve`, and remove it with `codex mcp remove shed`.
+
+### Antigravity
+
+Run in CLI:
+
+```bash
+$ agy plugin install https://github.com/Ruiying-Ma/SHED
+```
+
+To uninstall (in CLI):
+
+```bash
+$ agy plugin uninstall shed
+```
+
 
 ## Use from the command line
 
