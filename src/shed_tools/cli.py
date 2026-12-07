@@ -39,6 +39,7 @@ def main(argv=None):
     p = sub.add_parser("toc", help="print the numbered table of contents")
     _add_doc_args(p)
     p.add_argument("--max-depth", type=int)
+    p.add_argument("--section", help="only this section and its subsections")
 
     p = sub.add_parser("read", help="print a section, including subsections")
     _add_doc_args(p)
@@ -73,7 +74,7 @@ def main(argv=None):
     try:
         doc = _load(a)
         if a.cmd == "toc":
-            print(doc.toc(max_depth=a.max_depth))
+            print(doc.toc(max_depth=a.max_depth, section_id=a.section))
         elif a.cmd == "read":
             print(json.dumps(doc.read_section_own(a.section_id), indent=2, ensure_ascii=False)
                   if a.own else doc.read_section(a.section_id))

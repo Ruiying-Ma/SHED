@@ -194,11 +194,23 @@ class Document:
         """{section_id: heading} in document order."""
         return dict(self._headings)
 
-    def toc(self, max_depth: Optional[int] = None) -> str:
-        """The numbered table of contents, one "id | heading" per line."""
+    def toc(self, max_depth: Optional[int] = None, section_id: Optional[str] = None) -> str:
+        """The numbered table of contents, one "id | heading" per line.
+
+        section_id: only that section and its subsections.
+        max_depth: the number of levels to show, counted from the top level, or from
+            `section_id` when given (1 = only that level).
+        """
         h = self._headings
+        base = 0
+        if section_id is not None:
+            section_id = section_id.strip()
+            if section_id not in h:
+                raise KeyError(f"Section {section_id!r} not found; valid ids look like {self.section_ids[:3]}")
+            h = {k: v for k, v in h.items() if k == section_id or k.startswith(section_id + ".")}
+            base = section_id.count(".")
         if max_depth is not None:
-            h = {k: v for k, v in h.items() if k.count(".") < max_depth}
+            h = {k: v for k, v in h.items() if k.count(".") - base < max_depth}
         return format_toc(h)
 
     def read_section(self, section_id: str) -> str:

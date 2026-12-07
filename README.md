@@ -137,7 +137,7 @@ The server provides these tools.
 | Tool | What it does |
 |---|---|
 | `index_document(path)` | Builds the section tree and returns a `doc_id` and the numbered table of contents |
-| `get_toc(doc_id, max_depth)` | Returns the table of contents, optionally only the top levels |
+| `get_toc(doc_id, max_depth, section_id)` | Returns the table of contents, optionally only the top levels or only one section's part |
 | `read_section(doc_id, section_id, page)` | Returns a section with its subsections, split into pages when it is long |
 | `list_documents()` | Lists the documents indexed in this session |
 
@@ -146,6 +146,7 @@ The server provides these tools.
 ```bash
 shed-tools toc report.pdf                 # numbered table of contents
 shed-tools toc report.pdf --max-depth 2
+shed-tools toc report.pdf --section 1.2   # section 1.2 and its subsections
 shed-tools read report.pdf 2.1            # section 2.1 with its subsections
 shed-tools tree report.pdf -o tree.json   # the raw section tree
 ```

@@ -137,14 +137,17 @@ def index_document(path: str, backend: str = "auto", fast: bool = True,
 
 @mcp.tool()
 @_agent_errors
-def get_toc(doc_id: str, max_depth: Optional[int] = None) -> str:
-    """Return the numbered table of contents of an indexed document.
+def get_toc(
+    doc_id: Annotated[str, Field(description="The doc_id (or path) returned by index_document.")],
+    max_depth: Annotated[Optional[int], Field(description="The number of TOC levels to show, counted from the top level, or from `section_id` when given (1 = only that level).")] = None,
+    section_id: Annotated[Optional[str], Field(description="Show only this section and its subsections, e.g. to expand one part of a TOC shown with `max_depth`.")] = None,
+) -> str:
+    """Return the numbered table of contents (TOC) of an indexed document, or of one of its sections.
 
-    Args:
-        doc_id: the doc_id (or path) returned by index_document
-        max_depth: only show sections up to this depth (1 = top level); useful for very long documents
+    For a very long document, call it with max_depth=2 to see the top levels, then call it with
+    section_id to see the subsections of a part that looks relevant.
     """
-    return _get(doc_id).toc(max_depth=max_depth)
+    return _get(doc_id).toc(max_depth=max_depth, section_id=section_id)
 
 
 @mcp.tool()

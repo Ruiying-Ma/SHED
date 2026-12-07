@@ -146,7 +146,8 @@ def toc_headings(nodes: List[Dict], opts: TocOptions = TocOptions()) -> Dict[str
                 next_node_txt = " ".join(m_id_to_node[next_id]['texts'])
                 suffix = "..." if len(next_node_txt) > 80 else ""
                 heading = raw_heading + " " + next_node_txt[:80] + suffix
-        out[_level_str(m_id_level[node['id']])] = _fmt_heading(heading, opts)
+        # One line per section: line breaks inside a heading would split its TOC entry.
+        out[_level_str(m_id_level[node['id']])] = " ".join(_fmt_heading(heading, opts).split())
     return out
 
 

@@ -201,3 +201,20 @@ def test_skill_has_current_toc_instructions():
 
     skill = (Path(__file__).parent.parent / "plugin/skills/shed/SKILL.md").read_text()
     assert TOC_INSTRUCTIONS.replace("TOC INSTRUCTIONS:\n", "", 1) in skill
+
+
+def test_toc_one_line_per_section_and_section_subtree(tmp_path):
+    from shed_tools.layout import markup  # noqa: F401  (HTML backend)
+
+    p = tmp_path / "doc.html"
+    p.write_text("<h1>Title</h1><p>x</p><h2>Part one<br>and\ntwo</h2><p>y</p>"
+                 "<h3>Deep</h3><p>z</p><h2>Other</h2><p>w</p>")
+    doc = Document.load(str(p))
+    toc = doc.toc()
+    assert "1.1 | Part one and two" in toc.splitlines()
+    assert all(" | " in line for line in toc.splitlines())
+    assert doc.toc(section_id="1.1").splitlines() == ["1.1 | Part one and two", "1.1.1 | Deep"]
+    assert doc.toc(section_id="1.1", max_depth=1).splitlines() == ["1.1 | Part one and two"]
+    assert doc.toc(max_depth=2).splitlines() == ["1 | Title", "1.1 | Part one and two", "1.2 | Other"]
+    with pytest.raises(KeyError):
+        doc.toc(section_id="9")

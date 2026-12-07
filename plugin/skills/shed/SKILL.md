@@ -30,17 +30,19 @@ every document. Indexing is cached, so calling it again on the same file is chea
   (Docker), which SHED starts automatically the first time. That download is several GB, so tell
   the user before the first such run. PDFs with bookmarks, and Markdown, HTML and DOCX files,
   need nothing extra.
-- `fast`: for Huridocs, uses the quicker models (default). Set to `false` to use the slower VGT
+- `fast`: for Huridocs, uses the quicker models (default LightGBM). Set to `false` to use the slower VGT
   model, which the paper used and which can find different headers.
-- `include_list_items`: set to `true` for contracts whose clauses are numbered list items, so
+- `include_list_items`: set to `true` for documents whose clauses are numbered list items (e.g., contracts), so
   each clause becomes a section.
 - `strip_numbering`: set to `true` to remove the document's own numbering, e.g. "Item 7." or
   "1.2", from headings.
 
-### `get_toc(doc_id, max_depth=None)`
+### `get_toc(doc_id, max_depth=None, section_id=None)`
 
-Returns the TOC of an indexed document again. For a very long TOC, call it with `max_depth=2`
-first, then read deeper parts as needed.
+Returns the TOC of an indexed document, or of one of its sections. For a very long TOC, you can
+call it with `max_depth=2` to see only the top two levels. Then, to see the subsections of a
+part that looks relevant, call it with that part's `section_id`, e.g.
+`get_toc(doc_id, section_id="3.2", max_depth=2)` shows section 3.2 and its children.
 
 ### `read_section(doc_id, section_id, page=1)`
 

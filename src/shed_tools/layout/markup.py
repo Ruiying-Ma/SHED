@@ -89,7 +89,7 @@ class _HTMLSections(HTMLParser):
             self.heading_level = int(tag[1])
             self.heading = []
         elif tag in self.BLOCK:
-            self.text.append("\n")
+            (self.heading if self.heading_level else self.text).append(" " if self.heading_level else "\n")
 
     def handle_endtag(self, tag):
         if tag in self.SKIP:
@@ -100,7 +100,7 @@ class _HTMLSections(HTMLParser):
                 self.items.append(("h", (self.heading_level, title)))
             self.heading_level = 0
         elif tag in self.BLOCK:
-            self.text.append("\n")
+            (self.heading if self.heading_level else self.text).append(" " if self.heading_level else "\n")
 
     def handle_data(self, data):
         if self.skip:
