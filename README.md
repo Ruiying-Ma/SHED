@@ -197,7 +197,7 @@ To use SHED in your own agent framework, give the agent the table of contents an
 
 ## Citation
 
-Our paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322) describes the method and reports its analysis and experimental results. If you use SHED or results from the paper, please cite it.
+Our paper [Robust Hierarchical Structures for Agentic Document Analysis](https://arxiv.org/abs/2609.33322) describes the method and reports its analysis and experimental results (available on the [data-v1 release](https://github.com/Ruiying-Ma/SHED/releases/tag/data-v1), 714 MB). If you use SHED or results from the paper, please cite it.
 
 ```bibtex
 @article{ma2026robust,
@@ -207,8 +207,6 @@ Our paper [Robust Hierarchical Structures for Agentic Document Analysis](https:/
   year={2026}
 }
 ```
-
-The paper's data and results are available as [`shed_data.zip`](https://github.com/Ruiying-Ma/SHED/releases/download/data-v1/shed_data.zip) (714 MB) on the [data-v1 release](https://github.com/Ruiying-Ma/SHED/releases/tag/data-v1). It covers seven QA datasets (Civic, Contracts, Finance, Papers, CFR, ETSI and FERC), with the PDFs, SHED's table of contents for each PDF, the questions and ground-truth answers, and every method's answers and scores. Its `README.md` describes each file.
 
 ## License
 
