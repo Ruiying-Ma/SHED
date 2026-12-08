@@ -1,11 +1,13 @@
 # Publishes to PyPI when a GitHub release is published. Uses PyPI trusted publishing:
 # register this repository and workflow as a trusted publisher for `shed-tools` on PyPI first.
+# Only tool releases (tags starting with "v") publish; data releases such as data-v1 do not.
 name: publish
 on:
   release:
     types: [published]
 jobs:
   publish:
+    if: startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

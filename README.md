@@ -208,6 +208,8 @@ Our paper [Robust Hierarchical Structures for Agentic Document Analysis](https:/
 }
 ```
 
+The paper's data and results are available as [`shed_data.zip`](https://github.com/Ruiying-Ma/SHED/releases/download/data-v1/shed_data.zip) (714 MB) on the [data-v1 release](https://github.com/Ruiying-Ma/SHED/releases/tag/data-v1). It covers seven QA datasets (Civic, Contracts, Finance, Papers, CFR, ETSI and FERC), with the PDFs, SHED's table of contents for each PDF, the questions and ground-truth answers, and every method's answers and scores. Its `README.md` describes each file.
+
 ## License
 
 SHED is released under the MIT License. The Huridocs layout service that SHED runs in Docker is a separate project under the Apache 2.0 License.
